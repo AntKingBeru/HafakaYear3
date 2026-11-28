@@ -64,6 +64,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "CustomerInteract",
+                    "type": "Button",
+                    "id": "5ee274f8-cf0c-49ff-a118-77aeefa3bf06",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -136,11 +146,22 @@
                 {
                     "name": "",
                     "id": "c2189cbb-4394-4d61-be2e-3acf86264dbf",
-                    "path": "<Keyboard>/e",
+                    "path": "<Mouse>/leftButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Interact",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "dbcdb189-ca15-444b-9a5c-ead065523a95",
+                    "path": "<Keyboard>/e",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "CustomerInteract",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
