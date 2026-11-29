@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/_Project/UI/Styles/Kiosk.uss?fileID=7433441132597879392&amp;guid=1c4d03286a5290f41b195d886aa4dc6e&amp;type=3#Kiosk"/>
+    <ui:VisualElement name="screen" class="screen-overlay">
+        <ui:VisualElement class="panel">
+            <ui:Label name="title-label" class="title" />
+            <ui:Label name="gain-label" />
+            <ui:Label name="loss-label" />
+            <ui:Label name="net-label" class="highlight" />
+            <ui:Label text="Sales:" />
+            <ui:ScrollView name="sales-list" class="list" />
+            <ui:VisualElement class="button-row">
+                <ui:Button name="continue-button" text="Continue" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

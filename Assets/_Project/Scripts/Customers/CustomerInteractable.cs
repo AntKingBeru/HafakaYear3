@@ -1,4 +1,4 @@
-// The window hotspot: looking at the customer and pressing Interact asks for the customer menu (Sell / Send to night).
+// The window hotspot: looking at the customer and pressing the Secondary (talk) button asks for the customer menu.
 using Hafaka.Core;
 using Hafaka.Interactions;
 using UnityEngine;
@@ -8,6 +8,9 @@ namespace Hafaka.Customers
     public class CustomerInteractable : Interactable
     {
         [SerializeField] private CustomerWindow window;
+
+        // NOTE: Talking uses its own button, so LMB on the customer does nothing.
+        public override InteractionInput RequiredInput => InteractionInput.Secondary;
 
         protected override void Reset()
         {

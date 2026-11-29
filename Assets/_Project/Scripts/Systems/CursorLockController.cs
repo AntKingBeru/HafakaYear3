@@ -17,14 +17,14 @@ namespace Hafaka.Systems
                 return;
             }
             
-            relay.OnPauseChanged.AddListener(HandleScreenStateChanged);
+            relay.OnScreenStateChanged.AddListener(HandleScreenStateChanged);
         }
 
         private void OnDisable()
         {
             GameEventsRelay relay = GameEventsRelay.Instance;
             if (relay)
-                relay.OnPauseChanged.RemoveListener(HandleScreenStateChanged);
+                relay.OnScreenStateChanged.RemoveListener(HandleScreenStateChanged);
         }
 
         private void OnApplicationFocus(bool hasFocus)

@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Item_Cylinder
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Items.ItemDefinition
   displayName: Cylinder
-  cost: 15
+  cost: 12
   isBanned: 0
   prefab: {fileID: 3374113332983588901, guid: 37afd6985386ac546a05c3385f046ce0, type: 3}

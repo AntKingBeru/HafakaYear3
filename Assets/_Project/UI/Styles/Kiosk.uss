@@ -1,0 +1,32 @@
+/* ---------- HUD ---------- */
+.hud { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.hud-info { position: absolute; left: 16px; top: 16px; padding: 8px 12px; background-color: rgba(0, 0, 0, 0.5); border-radius: 4px; }
+.hud .unity-label { color: rgb(255, 255, 255); font-size: 20px; }
+.crosshair { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; translate: -50% -50%; background-color: rgb(255, 255, 255); border-radius: 3px; }
+.prompt { position: absolute; left: 50%; top: 55%; translate: -50% 0; align-items: center; padding: 6px 12px; background-color: rgba(0, 0, 0, 0.6); border-radius: 4px; }
+.hud .prompt-title { font-size: 22px; -unity-font-style: bold; }
+.hud .prompt-detail { font-size: 16px; color: rgb(200, 200, 200); }
+.hud .prompt-action { font-size: 16px; color: rgb(255, 220, 80); }
+.hud .banned { color: rgb(255, 90, 90); }
+
+/* ---------- Screens ---------- */
+.screen-overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background-color: rgba(0, 0, 0, 0.6); }
+.panel { min-width: 520px; max-width: 1000px; max-height: 90%; padding: 16px 20px; background-color: rgb(40, 40, 48); border-radius: 6px; }
+.panel .unity-label { color: rgb(255, 255, 255); font-size: 18px; white-space: normal; margin-bottom: 4px; }
+.panel .title { font-size: 28px; -unity-font-style: bold; margin-bottom: 10px; }
+.panel .dialogue { font-size: 20px; -unity-font-style: italic; }
+.panel .highlight { font-size: 20px; color: rgb(255, 220, 80); }
+.panel .feedback { color: rgb(255, 200, 80); min-height: 26px; }
+.panel .banned { color: rgb(255, 90, 90); }
+.info-row { flex-direction: row; justify-content: space-between; }
+.button-row { flex-direction: row; justify-content: flex-end; margin-top: 12px; }
+.button-row .unity-button { min-width: 160px; height: 36px; font-size: 16px; }
+.list { height: 300px; margin: 8px 0; background-color: rgba(0, 0, 0, 0.25); }
+
+/* ---------- Supplier rows ---------- */
+.item-row { flex-direction: row; align-items: center; padding: 4px 6px; border-bottom-width: 1px; border-bottom-color: rgb(70, 70, 80); }
+.item-row .item-row__name { flex-grow: 1; margin-bottom: 0; }
+.item-row .item-row__price { width: 230px; margin-bottom: 0; }
+.item-row .item-row__quantity { width: 40px; -unity-text-align: middle-center; margin-bottom: 0; }
+.item-row .unity-button { width: 32px; height: 28px; }
+.item-row .item-row__buy { width: 80px; }

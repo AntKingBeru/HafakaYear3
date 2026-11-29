@@ -11,13 +11,18 @@ namespace Hafaka.Player
         [Tooltip("Camera transform (child of the player). Pitch is applied to it; yaw is applied to this object.")]
         [SerializeField] private Transform cameraTransform;
 
-        private float _pitch; // NOTE: Tracked as a float so clamping never breaks on Euler wrap-around (359°).
+        private float _pitch; // NOTE: Owned here and never read back from the transform, so scene tilt can't leak in.
         private bool _skipNextDelta; // NOTE: Drops the first delta after re-enabling – the cursor re-lock can cause a jump.
 
+        // NOTE: Level start view. The body keeps only its yaw, so a tilted Player object can't skew looking or walking.
         private void Awake()
         {
+            transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+
+            GameConfig.PlayerLookConfig config = GameConfig.Look;
+            _pitch = Mathf.Clamp(0f, config.MinPitch, config.MaxPitch);
             if (cameraTransform)
-                _pitch = NormalizeAngle(cameraTransform.localEulerAngles.x);
+                ApplyPitch();
         }
 
         private void OnEnable()
@@ -34,7 +39,6 @@ namespace Hafaka.Player
                 enabled = false;
                 return;
             }
-            
             _skipNextDelta = true;
         }
 
@@ -54,9 +58,10 @@ namespace Hafaka.Player
 
             float pitchDelta = config.InvertY ? delta.y : -delta.y;
             _pitch = Mathf.Clamp(_pitch + pitchDelta, config.MinPitch, config.MaxPitch);
-            cameraTransform.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+            ApplyPitch();
         }
 
-        private static float NormalizeAngle(float angle) => angle > 180f ? angle - 360f : angle;
+        // NOTE: Replaces the camera's whole local rotation – also clears any yaw/roll left on it in the scene.
+        private void ApplyPitch() => cameraTransform.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
     }
 }

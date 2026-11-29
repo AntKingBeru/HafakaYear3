@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/_Project/UI/Styles/Kiosk.uss?fileID=7433441132597879392&amp;guid=1c4d03286a5290f41b195d886aa4dc6e&amp;type=3#Kiosk"/>
+    <ui:VisualElement name="screen" class="screen-overlay">
+        <ui:VisualElement class="panel">
+            <ui:Label text="Supplier" class="title" />
+            <ui:Label name="codeword-label" class="highlight" />
+            <ui:VisualElement class="info-row">
+                <ui:Label name="money-label" />
+                <ui:Label name="space-label" />
+            </ui:VisualElement>
+            <ui:ScrollView name="item-list" class="list" />
+            <ui:Label name="order-label" />
+            <ui:Label name="status-label" class="feedback" />
+            <ui:VisualElement class="button-row">
+                <ui:Button name="done-button" text="Done - open the kiosk" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/_Project/UI/Styles/Kiosk.uss?fileID=7433441132597879392&amp;guid=1c4d03286a5290f41b195d886aa4dc6e&amp;type=3#Kiosk"/>
+    <ui:VisualElement name="screen" class="screen-overlay">
+        <ui:VisualElement class="panel">
+            <ui:Label text="Paused" class="title" />
+            <ui:VisualElement class="button-row">
+                <ui:Button name="resume-button" text="Resume" />
+                <ui:Button name="quit-button" text="Quit" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

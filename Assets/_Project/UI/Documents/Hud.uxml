@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/_Project/UI/Styles/Kiosk.uss?fileID=7433441132597879392&amp;guid=1c4d03286a5290f41b195d886aa4dc6e&amp;type=3#Kiosk"/>
+    <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+        <ui:VisualElement class="hud-info" picking-mode="Ignore">
+            <ui:Label name="clock-label" text="Getting ready" picking-mode="Ignore" />
+            <ui:Label name="money-label" text="Money: -" picking-mode="Ignore" />
+            <ui:Label name="codeword-label" text="Code word: -" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore" />
+        <ui:VisualElement name="prompt" class="prompt" picking-mode="Ignore">
+            <ui:Label name="prompt-title" class="prompt-title" picking-mode="Ignore" />
+            <ui:Label name="prompt-detail" class="prompt-detail" picking-mode="Ignore" />
+            <ui:Label name="prompt-action" class="prompt-action" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

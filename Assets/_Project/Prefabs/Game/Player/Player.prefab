@@ -130,7 +130,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38652f4f180b1134f8152c60a5e89b64, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Interactions.PlayerInteractor
-  interactAction: {fileID: 5537672911672113571, guid: a7cc1e0272d78a24da5c3f37f913f010, type: 3}
+  primaryAction: {fileID: 5537672911672113571, guid: a7cc1e0272d78a24da5c3f37f913f010, type: 3}
+  secondaryAction: {fileID: 6189627928487012044, guid: a7cc1e0272d78a24da5c3f37f913f010, type: 3}
   targetFinder: {fileID: 2220014329244253568}
   holder: {fileID: 766428884673197622}
 --- !u!114 &1926589402491452784

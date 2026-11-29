@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/_Project/UI/Styles/Kiosk.uss?fileID=7433441132597879392&amp;guid=1c4d03286a5290f41b195d886aa4dc6e&amp;type=3#Kiosk"/>
+    <ui:VisualElement name="screen" class="screen-overlay">
+        <ui:VisualElement class="panel">
+            <ui:Label text="Customer" class="title" />
+            <ui:Label name="request-label" class="dialogue" />
+            <ui:Label name="wants-label" />
+            <ui:Label name="register-label" />
+            <ui:Label name="feedback-label" class="feedback" />
+            <ui:VisualElement class="button-row">
+                <ui:Button name="sell-button" text="Sell" />
+                <ui:Button name="send-button" text="Send to night shift" />
+                <ui:Button name="back-button" text="Back" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

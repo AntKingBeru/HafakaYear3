@@ -8,10 +8,13 @@ namespace Hafaka.Interactions
         [Tooltip("Optional visual shown while this is the player's current target.")]
         [SerializeField] private HighlightBase highlight;
 
+        // NOTE: Which button triggers this. PlayerInteractor ignores the other one; the prompt shows this one's binding.
+        public virtual InteractionInput RequiredInput => InteractionInput.Primary;
+
         // NOTE: Asked every frame by InteractionTargetFinder. Return false to make this un-targetable right now.
         public abstract bool CanInteract(ItemHolder holder);
 
-        // NOTE: Called by PlayerInteractor when Interact is pressed while this is the current target.
+        // NOTE: Called by PlayerInteractor when RequiredInput is pressed while this is the current target.
         public abstract void Interact(ItemHolder holder);
 
         // NOTE: When the ray hits both this and 'other', return true to let 'other' be the target instead
