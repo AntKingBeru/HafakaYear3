@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 4035111854511783058}
   - component: {fileID: 8768154543534639825}
   - component: {fileID: 5543504121186766403}
+  - component: {fileID: 2843179646298097019}
   m_Layer: 0
   m_Name: Systems
   m_TagString: Untagged
@@ -67,6 +68,33 @@ MonoBehaviour:
     <PlacementSpotColor>k__BackingField: {r: 0.2, g: 0.9, b: 1, a: 1}
     <Strength>k__BackingField: 0.6
     <PulseSpeed>k__BackingField: 4
+  clock:
+    <MinutesPerRealSecond>k__BackingField: 1
+  shifts:
+    <DayStartHour>k__BackingField: 7
+    <DayEndHour>k__BackingField: 14
+    <NightStartHour>k__BackingField: 19
+    <NightEndHour>k__BackingField: 2
+    <MinCustomerGapMinutes>k__BackingField: 2
+    <MaxCustomerGapMinutes>k__BackingField: 4
+  customers:
+    <BannedCustomerShare>k__BackingField: 0.5
+    <IntentBagSize>k__BackingField: 10
+    <SnitchShareOfBanned>k__BackingField: 0.5
+    <SnitchUsesOldWordChance>k__BackingField: 0.5
+    <MinWantedItems>k__BackingField: 1
+    <MaxWantedItems>k__BackingField: 1
+  economy:
+    <StartingMoney>k__BackingField: 100
+    <RegularSaleMultiplier>k__BackingField: 1.5
+    <BannedSaleMultiplier>k__BackingField: 3
+  inspector:
+    <ScheduledDays>k__BackingField: 
+    <FallbackIntervalDays>k__BackingField: 3
+    <EarliestDayShiftSlot>k__BackingField: 2
+  debugOptions:
+    <AutoCompleteInspection>k__BackingField: 1
+    <LogFlowEvents>k__BackingField: 1
 --- !u!114 &4035111854511783058
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -82,6 +110,9 @@ MonoBehaviour:
   <OnPauseChanged>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
+  <OnScreenStateChanged>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
   <OnInteractionTargetChanged>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
@@ -89,6 +120,66 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   <OnItemPlaced>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnMinuteTick>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnHourMark>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnShiftTimeElapsed>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnWorkDayStarted>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnShiftStarted>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnShiftEnded>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnDaySummaryReady>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnCustomerArrived>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnCustomerLeft>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnCustomerSentToNight>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnCustomerSnitched>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnMoneyChanged>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnItemSold>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnSupplyPurchased>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnSupplierArrived>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnCodeWordIssued>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnSupplyDelivered>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnSupplierVisitFinished>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnInspectorArrived>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnInspectionCompleted>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
 --- !u!114 &8768154543534639825
@@ -104,6 +195,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Systems.PauseController
   pauseAction: {fileID: 179017144153624134, guid: a7cc1e0272d78a24da5c3f37f913f010, type: 3}
+  screens: {fileID: 2843179646298097019}
 --- !u!114 &5543504121186766403
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -116,3 +208,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0e35c13f664e2c4c87ad068e67ddd3b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Systems.CursorLockController
+--- !u!114 &2843179646298097019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4754571555803601504}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f73bb9330b78d4e4db315e29fe1e83d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Systems.ScreenStateTracker

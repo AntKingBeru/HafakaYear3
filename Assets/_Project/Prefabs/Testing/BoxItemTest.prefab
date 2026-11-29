@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 3374113332983588901}
   - component: {fileID: 4237282455682778835}
   m_Layer: 0
-  m_Name: PickupItemTest
+  m_Name: BoxItemTest
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

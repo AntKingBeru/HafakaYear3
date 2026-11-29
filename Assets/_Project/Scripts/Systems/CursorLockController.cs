@@ -17,14 +17,14 @@ namespace Hafaka.Systems
                 return;
             }
             
-            relay.OnPauseChanged.AddListener(HandlePauseChanged);
+            relay.OnPauseChanged.AddListener(HandleScreenStateChanged);
         }
 
         private void OnDisable()
         {
             GameEventsRelay relay = GameEventsRelay.Instance;
             if (relay)
-                relay.OnPauseChanged.RemoveListener(HandlePauseChanged);
+                relay.OnPauseChanged.RemoveListener(HandleScreenStateChanged);
         }
 
         private void OnApplicationFocus(bool hasFocus)
@@ -33,9 +33,9 @@ namespace Hafaka.Systems
                 ApplyCursorState();
         }
 
-        private void HandlePauseChanged(bool isPaused)
+        private void HandleScreenStateChanged(bool isAnyScreenOpen)
         {
-            _shouldLock = !isPaused;
+            _shouldLock = !isAnyScreenOpen;
             ApplyCursorState();
         }
 

@@ -18,22 +18,22 @@ namespace Hafaka.Player
                 return;
             }
             
-            relay.OnPauseChanged.AddListener(HandlePauseChanged);
+            relay.OnPauseChanged.AddListener(HandleScreenStateChanged);
         }
 
         private void OnDisable()
         {
             GameEventsRelay relay = GameEventsRelay.Instance;
             if (relay)
-                relay.OnPauseChanged.RemoveListener(HandlePauseChanged);
+                relay.OnPauseChanged.RemoveListener(HandleScreenStateChanged);
         }
 
-        private void HandlePauseChanged(bool isPaused)
+        private void HandleScreenStateChanged(bool isAnyScreenOpen)
         {
             foreach (var behaviour in gatedBehaviours)
             {
                 if (behaviour && behaviour != this)
-                    behaviour.enabled = !isPaused;
+                    behaviour.enabled = !isAnyScreenOpen;
             }
         }
     }

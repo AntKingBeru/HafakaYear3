@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e9778f8939549f4abebb0a2d41a0411, type: 3}
+  m_Name: CustomerBehaviourLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Customers.CustomerBehaviourLibrary
+  behaviours:
+  - {fileID: 11400000, guid: f69e9a1727db10845b05daa7a6bec194, type: 2}
+  - {fileID: 11400000, guid: 60bfc54240ff02540ae0269299f8abde, type: 2}
+  - {fileID: 11400000, guid: 10706cb9a932f764891de92d16889c76, type: 2}
