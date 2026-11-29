@@ -1649,6 +1649,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 1101751535307564328, guid: 00d5f6e754bc0464ebf6c4a5ff537856, type: 3}
+      propertyPath: runner
+      value: 
+      objectReference: {fileID: 4761389036167353206}
+    - target: {fileID: 1101751535307564328, guid: 00d5f6e754bc0464ebf6c4a5ff537856, type: 3}
       propertyPath: register
       value: 
       objectReference: {fileID: 1161152308}
