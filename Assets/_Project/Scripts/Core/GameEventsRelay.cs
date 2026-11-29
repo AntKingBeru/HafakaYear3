@@ -32,7 +32,12 @@ namespace Hafaka.Core
         #region Interaction
         [field: SerializeField] public UnityEvent<Interactable> OnInteractionTargetChanged { get; private set; } = new();
         [field: SerializeField] public UnityEvent<PickupItem> OnItemPickedUp { get; private set; } = new();
+        // NOTE: Raised by PlacementSpot.Store – placing, the first half of a swap, and deliveries.
         [field: SerializeField] public UnityEvent<PickupItem, PlacementSpot> OnItemPlaced { get; private set; } = new();
+        // NOTE: Raised by PickupItem.Consume when an item leaves the game (sold at the register).
+        [field: SerializeField] public UnityEvent<PickupItem> OnItemRemoved { get; private set; } = new();
+        // NOTE: Raised by StorageCover when a hiding spot is opened (true) or closed (false).
+        [field: SerializeField] public UnityEvent<PlacementSpot, bool> OnSpotAccessChanged { get; private set; } = new();
         #endregion
         
         #region Time
@@ -57,6 +62,8 @@ namespace Hafaka.Core
         [field: SerializeField] public UnityEvent<CustomerData> OnCustomerSentToNight { get; private set; } = new();
         // NOTE: Guarantees an inspector next shift (handled by InspectorScheduler).
         [field: SerializeField] public UnityEvent<CustomerData> OnCustomerSnitched { get; private set; } = new();
+        // NOTE: Raised by CustomerInteractable when the player clicks the customer. The customer menu opens on this.
+        [field: SerializeField] public UnityEvent<CustomerData> OnCustomerInteractionRequested { get; private set; } = new();
         #endregion
 
         #region Economy

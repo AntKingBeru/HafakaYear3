@@ -14,6 +14,10 @@ namespace Hafaka.Interactions
         // NOTE: Called by PlayerInteractor when Interact is pressed while this is the current target.
         public abstract void Interact(ItemHolder holder);
 
+        // NOTE: When the ray hits both this and 'other', return true to let 'other' be the target instead
+        // (a spot steps aside for an item stored inside it).
+        public virtual bool DefersTo(Interactable other) => false;
+
         public void SetFocused(bool isFocused)
         {
             if (highlight)

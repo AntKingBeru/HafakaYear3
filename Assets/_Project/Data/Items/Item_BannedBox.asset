@@ -15,4 +15,4 @@ MonoBehaviour:
   displayName: Banned Box
   cost: 12
   isBanned: 1
-  prefab: {fileID: 3374113332983588901, guid: 0c02ea2063f69f34f88b1c32fde48de5, type: 3}
+  prefab: {fileID: 3374113332983588901, guid: fee7e7d900e105d42be055e377a31c0f, type: 3}

@@ -11,12 +11,12 @@ GameObject:
   - component: {fileID: 3980157218160219447}
   - component: {fileID: 6937666837958782616}
   - component: {fileID: 269350405860679081}
-  - component: {fileID: 5517750649316078694}
+  - component: {fileID: 120642180411284335}
   - component: {fileID: 6983356710601742284}
   - component: {fileID: 3374113332983588901}
   - component: {fileID: 4237282455682778835}
-  m_Layer: 0
-  m_Name: SphereItemTest
+  m_Layer: 6
+  m_Name: BoxItemTest
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -44,7 +44,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4572755236026501673}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!23 &269350405860679081
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -94,8 +94,8 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!135 &5517750649316078694
-SphereCollider:
+--- !u!65 &120642180411284335
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -113,7 +113,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.5
+  m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!54 &6983356710601742284
 Rigidbody:
@@ -155,6 +155,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Interactions.PickupItem
   highlight: {fileID: 4237282455682778835}
+  definition: {fileID: 0}
 --- !u!114 &4237282455682778835
 MonoBehaviour:
   m_ObjectHideFlags: 0

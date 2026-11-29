@@ -1,7 +1,8 @@
-// Logs every game-flow event to the Console, stamped with in-game time, so stuff can be tested without any UI.
+// Logs every game-flow and storage event to the Console, stamped with in-game time, for testing without UI.
 using Hafaka.Core;
 using Hafaka.Customers;
 using Hafaka.Economy;
+using Hafaka.Interactions;
 using Hafaka.Items;
 using Hafaka.Shifts;
 using Hafaka.TimeSystem;
@@ -31,6 +32,11 @@ namespace Hafaka.DebugTools
             Toggle(r.OnCustomerLeft, LogCustomerLeft, subscribe);
             Toggle(r.OnCustomerSentToNight, LogSentToNight, subscribe);
             Toggle(r.OnCustomerSnitched, LogSnitched, subscribe);
+            Toggle(r.OnCustomerInteractionRequested, LogCustomerInteraction, subscribe);
+            Toggle(r.OnItemPickedUp, LogItemPickedUp, subscribe);
+            Toggle(r.OnItemPlaced, LogItemPlaced, subscribe);
+            Toggle(r.OnItemRemoved, LogItemRemoved, subscribe);
+            Toggle(r.OnSpotAccessChanged, LogSpotAccess, subscribe);
             Toggle(r.OnItemSold, LogItemSold, subscribe);
             Toggle(r.OnMoneyChanged, LogMoney, subscribe);
             Toggle(r.OnSupplierArrived, LogSupplierArrived, subscribe);
@@ -49,6 +55,11 @@ namespace Hafaka.DebugTools
         private void LogHourMark(GameTime time) => Log("Hour mark.");
         private void LogSentToNight(CustomerData c) => Log($"{c} sent to the night shift.");
         private void LogSnitched(CustomerData c) => Log($"!!! {c} SNITCHED.");
+        private void LogCustomerInteraction(CustomerData c) => Log($"Player clicked {c} – the customer menu opens here in Phase 3.");
+        private void LogItemPickedUp(PickupItem item) => Log($"Picked up {ItemName(item)}.");
+        private void LogItemPlaced(PickupItem item, PlacementSpot spot) => Log($"{ItemName(item)} stored in {spot.name} ({spot.Kind}).");
+        private void LogItemRemoved(PickupItem item) => Log($"{ItemName(item)} removed from the kiosk.");
+        private void LogSpotAccess(PlacementSpot spot, bool isOpen) => Log($"{spot.name} {(isOpen ? "opened" : "closed")}.");
         private void LogMoney(int balance) => Log($"Money: {balance}");
         private void LogSupplierArrived() => Log("Supplier arrived at the back of the kiosk.");
         private void LogCodeWord(string word) => Log($"New code word: \"{word}\"");
@@ -74,6 +85,9 @@ namespace Hafaka.DebugTools
 
         private void LogDaySummary(DaySummary s) =>
             Log($"SUMMARY day {s.Day}: gain {s.Revenue}, loss {s.Expenses}, net {s.Net}, sales {s.SalesCount}.");
+
+        private static string ItemName(PickupItem item) =>
+            !item ? "(nothing)" : item.Definition ? item.Definition.DisplayName : item.name;
 
         private void Log(string message)
         {

@@ -4,6 +4,7 @@ using Hafaka.CodeWords;
 using Hafaka.Core;
 using Hafaka.Economy;
 using Hafaka.Items;
+using Hafaka.Storage;
 using UnityEngine;
 
 namespace Hafaka.Supplier
@@ -12,6 +13,8 @@ namespace Hafaka.Supplier
     {
         [SerializeField] private CodeWordLedger codeWords;
         [SerializeField] private Wallet wallet;
+        [Tooltip("The backroom shelf deliveries appear on.")]
+        [SerializeField] private DeliveryZone deliveryZone;
 
         private readonly List<ItemDefinition> _order = new();
 
@@ -19,36 +22,58 @@ namespace Hafaka.Supplier
         public IReadOnlyList<ItemDefinition> CurrentOrder => _order;
         public string CodeWord => codeWords ? codeWords.CurrentWord : null;
 
+        // NOTE: Backroom slots left after the items already ordered this visit.
+        public int RemainingDeliverySpace => deliveryZone ? deliveryZone.FreeSpace - _order.Count : int.MaxValue;
+
+        private void Awake()
+        {
+            if (!deliveryZone)
+                Debug.LogWarning("[SupplierService] No DeliveryZone – ordered items won't appear in the kiosk.", this);
+        }
+
         // NOTE: Called by ShiftCycleController at the start of each work day.
         public void BeginVisit()
         {
             IsVisiting = true;
             _order.Clear();
             codeWords.IssueNewWord(); // NOTE: Word is issued BEFORE the arrival event, so the screen can show it.
-            if (GameEventsRelay.TryGet(out GameEventsRelay relay)) relay.OnSupplierArrived.Invoke();
+            if (GameEventsRelay.TryGet(out GameEventsRelay relay))
+                relay.OnSupplierArrived.Invoke();
         }
 
-        public bool CanAfford(ItemDefinition item, int quantity) =>
-            item && quantity > 0 && item.Cost * quantity <= wallet.Balance;
+        // NOTE: Checks everything BEFORE money changes hands, so the player never pays for items that can't arrive.
+        public OrderCheck CheckOrder(ItemDefinition item, int quantity)
+        {
+            if (!IsVisiting)
+                return OrderCheck.SupplierNotHere;
+            if (!item || quantity <= 0)
+                return OrderCheck.InvalidOrder;
+            if (!item.Prefab)
+                return OrderCheck.NoPrefab;
+            if (item.Cost * quantity > wallet.Balance)
+                return OrderCheck.NotEnoughMoney;
+            if (quantity > RemainingDeliverySpace)
+                return OrderCheck.NoRoomInBackroom;
+            return OrderCheck.Ok;
+        }
 
         // NOTE: Pays immediately; the items are delivered when the visit ends.
         public bool TryOrder(ItemDefinition item, int quantity)
         {
-            if (!IsVisiting || !item || quantity <= 0)
+            if (CheckOrder(item, quantity) != OrderCheck.Ok)
                 return false;
 
             int total = item.Cost * quantity;
             if (!wallet.TrySpend(total))
                 return false;
 
-            for (var i = 0; i < quantity; i++)
-                _order.Add(item);
+            for (var i = 0; i < quantity; i++) _order.Add(item);
             if (GameEventsRelay.TryGet(out GameEventsRelay relay))
                 relay.OnSupplyPurchased.Invoke(item, quantity, total);
             return true;
         }
 
-        // NOTE: The supplier screen's "Done" button calls this. Starts the day shift.
+        // NOTE: The supplier screen's "Done" button calls this (Phase 3). Delivers the order and starts the day shift.
         public void FinishVisit()
         {
             if (!IsVisiting)

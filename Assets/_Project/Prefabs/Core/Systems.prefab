@@ -61,7 +61,7 @@ MonoBehaviour:
     <Range>k__BackingField: 2.5
     <InteractionMask>k__BackingField:
       serializedVersion: 2
-      m_Bits: 51
+      m_Bits: 64
   highlight:
     <ColorPropertyName>k__BackingField: _BaseColor
     <PickupColor>k__BackingField: {r: 1, g: 0.85, b: 0.2, a: 1}
@@ -92,6 +92,12 @@ MonoBehaviour:
     <ScheduledDays>k__BackingField: 
     <FallbackIntervalDays>k__BackingField: 3
     <EarliestDayShiftSlot>k__BackingField: 2
+  storage:
+    <FakeWallCapacity>k__BackingField: 3
+    <TrapdoorCapacity>k__BackingField: 4
+    <UnderCounterCapacity>k__BackingField: 2
+    <BackroomCapacity>k__BackingField: 20
+    <CoverAnimationSeconds>k__BackingField: 0.35
   debugOptions:
     <AutoCompleteInspection>k__BackingField: 1
     <LogFlowEvents>k__BackingField: 1
@@ -120,6 +126,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   <OnItemPlaced>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnItemRemoved>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnSpotAccessChanged>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
   <OnMinuteTick>k__BackingField:
@@ -153,6 +165,9 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   <OnCustomerSnitched>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnCustomerInteractionRequested>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
   <OnMoneyChanged>k__BackingField:

@@ -1,8 +1,9 @@
-// Right-click (⋮) menu on this component to drive the game flow in Play Mode – stands in for the UI and register.
+// Right-click (⋮) menu on this component to drive the game flow in Play Mode – stands in for the UI.
 using Hafaka.CodeWords;
 using Hafaka.Customers;
 using Hafaka.Inspection;
 using Hafaka.Items;
+using Hafaka.Selling;
 using Hafaka.Shifts;
 using Hafaka.Supplier;
 using UnityEngine;
@@ -15,6 +16,7 @@ namespace Hafaka.DebugTools
         [SerializeField] private SupplierService supplier;
         [SerializeField] private CustomerWindow window;
         [SerializeField] private CustomerServiceDesk desk;
+        [SerializeField] private RegisterCheckout register;
         [SerializeField] private InspectionController inspection;
         [SerializeField] private ShiftCycleController cycle;
         [SerializeField] private CodeWordLedger codeWords;
@@ -23,14 +25,45 @@ namespace Hafaka.DebugTools
         private void OrderOneOfEach()
         {
             foreach (var item in catalog.Items)
-                if (item && !supplier.TryOrder(item, 1))
-                    Debug.Log($"[Debug] Couldn't order {item.DisplayName} (no visit, or not enough money).");
+            {
+                if (!item)
+                    continue;
+                OrderCheck check = supplier.CheckOrder(item, 1);
+                if (check == OrderCheck.Ok)
+                    supplier.TryOrder(item, 1);
+                else
+                    Debug.Log($"[Debug] Couldn't order {item.DisplayName}: {check}.");
+            }
         }
 
         [ContextMenu("2 Supplier - Finish visit")]
         private void FinishSupplierVisit() => supplier.FinishVisit();
 
-        [ContextMenu("3 Customer - Sell first wanted item")]
+        [ContextMenu("3 Customer - Sell the item on the register")]
+        private void SellRegisterItem()
+        {
+            if (!register.HasItem)
+            {
+                Debug.Log("[Debug] Nothing on the register.");
+                return;
+            }
+            if (!register.TrySell())
+                Debug.Log("[Debug] Not sold – that's not what the customer asked for.");
+        }
+
+        [ContextMenu("4 Customer - Send to night shift")]
+        private void SendToNight() => desk.SendCurrentToNight();
+
+        [ContextMenu("5 Customer - Force a snitch check")]
+        private void ShowBannedItem() => window.ReportBannedItemVisible();
+
+        [ContextMenu("6 Inspector - Complete inspection")]
+        private void CompleteInspection() => inspection.Complete();
+
+        [ContextMenu("7 Summary - Continue to next day")]
+        private void ContinueToNextDay() => cycle.AcknowledgeSummary();
+
+        [ContextMenu("Cheat - Sell first wanted item without having it")]
         private void SellFirstWantedItem()
         {
             CustomerData customer = window.CurrentCustomer;
@@ -41,18 +74,6 @@ namespace Hafaka.DebugTools
             }
             desk.TrySell(customer.WantedItems[0]);
         }
-
-        [ContextMenu("4 Customer - Send to night shift")]
-        private void SendToNight() => desk.SendCurrentToNight();
-
-        [ContextMenu("5 Customer - Show them a banned item")]
-        private void ShowBannedItem() => window.ReportBannedItemVisible();
-
-        [ContextMenu("6 Inspector - Complete inspection")]
-        private void CompleteInspection() => inspection.Complete();
-
-        [ContextMenu("7 Summary - Continue to next day")]
-        private void ContinueToNextDay() => cycle.AcknowledgeSummary();
 
         [ContextMenu("Log code words")]
         private void LogCodeWords() =>

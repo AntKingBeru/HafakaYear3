@@ -12,12 +12,12 @@ GameObject:
   - component: {fileID: 716262261026113576}
   - component: {fileID: 4959764143992094446}
   - component: {fileID: 596691397372312834}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Marker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &2924463052509375265
 Transform:
@@ -115,12 +115,12 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6559206712775476313}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Anchor
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &6559206712775476313
 Transform:
@@ -149,12 +149,12 @@ GameObject:
   - component: {fileID: 3928231462874002614}
   - component: {fileID: 7921073944791783552}
   - component: {fileID: 6326836846616331612}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: PlacementSpot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &7772462990580359098
 Transform:
@@ -207,7 +207,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Interactions.PlacementSpot
   highlight: {fileID: 596691397372312834}
+  kind: 0
   anchor: {fileID: 6559206712775476313}
+  slotLayout:
+    columns: 3
+    spacing: {x: 0.3, y: 0.3}
+  cover: {fileID: 0}
   targetCollider: {fileID: 3928231462874002614}
 --- !u!114 &6326836846616331612
 MonoBehaviour:

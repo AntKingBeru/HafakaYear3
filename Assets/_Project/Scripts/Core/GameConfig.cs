@@ -1,5 +1,6 @@
 using System;
 using Hafaka.Shifts;
+using Hafaka.Storage;
 using UnityEngine;
 
 namespace Hafaka.Core
@@ -24,6 +25,9 @@ namespace Hafaka.Core
         [SerializeField] private EconomyConfig economy = new();
         [SerializeField] private InspectorConfig inspector = new();
         
+        [Header("Kiosk")]
+        [SerializeField] private StorageConfig storage = new();
+        
         [Header("Debug")]
         [SerializeField] private DebugConfig debugOptions = new();
         
@@ -37,6 +41,7 @@ namespace Hafaka.Core
         public static CustomerConfig Customers => Current.customers;
         public static EconomyConfig Economy => Current.economy;
         public static InspectorConfig Inspector => Current.inspector;
+        public static StorageConfig Storage => Current.storage;
         public static DebugConfig DebugOptions => Current.debugOptions;
 
         private static GameConfig Current
@@ -220,6 +225,35 @@ namespace Hafaka.Core
                     return Array.IndexOf(ScheduledDays, day) >= 0;
                 return FallbackIntervalDays > 0 && day % FallbackIntervalDays == 0;
             }
+        }
+        
+        [Serializable]
+        public class StorageConfig
+        {
+            [field: SerializeField, Min(1), Tooltip("How many items a fake-wall hiding spot holds.")]
+            public int FakeWallCapacity { get; private set; } = 3;
+
+            [field: SerializeField, Min(1), Tooltip("How many items a trapdoor hiding spot holds.")]
+            public int TrapdoorCapacity { get; private set; } = 4;
+
+            [field: SerializeField, Min(1), Tooltip("How many items an under-the-counter hiding spot holds.")]
+            public int UnderCounterCapacity { get; private set; } = 2;
+
+            [field: SerializeField, Min(1), Tooltip("How many items the backroom delivery shelf holds. The supplier won't sell more than fits.")]
+            public int BackroomCapacity { get; private set; } = 20;
+
+            [field: SerializeField, Min(0.01f), Tooltip("Seconds a door / panel / trapdoor takes to open or close.")]
+            public float CoverAnimationSeconds { get; private set; } = 0.35f;
+
+            // NOTE: Display shelves and the register always hold exactly one item.
+            public int GetCapacity(SpotKind kind) => kind switch
+            {
+                SpotKind.FakeWall => FakeWallCapacity,
+                SpotKind.Trapdoor => TrapdoorCapacity,
+                SpotKind.UnderCounter => UnderCounterCapacity,
+                SpotKind.Backroom => BackroomCapacity,
+                _ => 1
+            };
         }
         
         [Serializable]
