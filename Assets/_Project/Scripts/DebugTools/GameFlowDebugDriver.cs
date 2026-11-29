@@ -1,4 +1,4 @@
-// Right-click (⋮) menu on this component to drive the game flow in Play Mode – stands in for the UI.
+// Right-click (⋮) menu on this component: testing shortcuts and cheats for the game flow in Play Mode.
 using Hafaka.CodeWords;
 using Hafaka.Customers;
 using Hafaka.Inspection;
@@ -19,6 +19,7 @@ namespace Hafaka.DebugTools
         [SerializeField] private RegisterCheckout register;
         [SerializeField] private InspectionController inspection;
         [SerializeField] private ShiftCycleController cycle;
+        [SerializeField] private ShiftRunner runner;
         [SerializeField] private CodeWordLedger codeWords;
 
         [ContextMenu("1 Supplier - Order one of each item")]
@@ -73,6 +74,24 @@ namespace Hafaka.DebugTools
                 return;
             }
             desk.TrySell(customer.WantedItems[0]);
+        }
+
+        [ContextMenu("Cheat - Skip to night shift")]
+        private void SkipToNightShift()
+        {
+            if (!runner.IsRunning || runner.CurrentShift.Type != ShiftType.Day)
+            {
+                Debug.Log($"[Debug] Only works during the day shift (now: {cycle.Phase}).");
+                return;
+            }
+            if (!cycle.IsNightShiftNeeded)
+            {
+                Debug.Log("[Debug] No night shift tonight – send a customer to the night shift first.");
+                return;
+            }
+
+            Debug.Log("[Debug] Skipping the rest of the day shift.");
+            runner.EndEarly();
         }
 
         [ContextMenu("Log code words")]

@@ -72,6 +72,23 @@ namespace Hafaka.Shifts
 
             TryBringNextVisitor();
         }
+        
+        public void EndEarly()
+        {
+            if (!IsRunning)
+                return;
+            _inspectorHandled = true; // NOTE: First, so a leaving visitor can't bring a due inspector in.
+
+            // NOTE: Completing the inspection ends the shift through HandleInspectionCompleted and frees the controller.
+            if (window.IsInspectorPresent)
+                inspection.Complete();
+            if (window.IsInspectorPresent)
+                window.ClearInspector(); // NOTE: Safety net – the window must be empty for the next shift.
+            if (window.CurrentCustomer != null)
+                window.Dismiss(CustomerLeaveReason.Dismissed);
+
+            EndShift(skipRemainingTime: true); // NOTE: Does nothing if the steps above already ended the shift.
+        }
 
         // NOTE: Checked every frame against the clock's exact time, so decimal gaps are respected.
         // The clock is frozen while a screen is open, so a due arrival waits too.
@@ -182,14 +199,16 @@ namespace Hafaka.Shifts
         // NOTE: The inspector cancels everyone still to come and ends the shift early.
         private void HandleInspectionCompleted()
         {
-            if (!IsRunning) return;
+            if (!IsRunning)
+                return;
             window.ClearInspector();
             EndShift(skipRemainingTime: true);
         }
 
         private void HandleShiftTimeElapsed()
         {
-            if (!IsRunning) return;
+            if (!IsRunning)
+                return;
             _timeElapsed = true;
             _arrivalPending = false; // NOTE: Nobody arrives after closing.
             TryFinishAfterTimeElapsed();

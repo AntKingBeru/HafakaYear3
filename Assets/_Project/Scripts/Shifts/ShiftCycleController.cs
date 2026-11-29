@@ -1,4 +1,5 @@
-// Drives the work-day loop (State pattern): Supplier -> Day shift -> Night shift (if anything is scheduled) -> Summary -> next day.
+// Drives the work-day loop (State pattern): Supplier -> Day shift -> Night shift (if anything is scheduled)
+// -> Summary -> next day.
 using Hafaka.Core;
 using Hafaka.Customers;
 using Hafaka.Economy;
@@ -21,6 +22,11 @@ namespace Hafaka.Shifts
 
         public int Day { get; private set; }
         public CyclePhase Phase { get; private set; } = CyclePhase.None;
+
+        // NOTE: Whether tonight has a night shift: anyone (non-snitch) was sent, or an inspector is due tonight.
+        public bool IsNightShiftNeeded =>
+            nightRoster.EligibleCount > 0 ||
+            inspectors.GetPlan(new ShiftId(Day, ShiftType.Night), hasCustomers: false) != InspectorPlan.None;
 
         // NOTE: Transitions are queued and applied in Update – never inside an event callback (no re-entrant states).
         private CyclePhase _queuedPhase = CyclePhase.None;
@@ -108,13 +114,9 @@ namespace Hafaka.Shifts
         private void HandleShiftEnded(ShiftId shift)
         {
             if (shift.Type == ShiftType.Day)
-                _queuedPhase = IsNightShiftNeeded() ? CyclePhase.NightShift : CyclePhase.Summary;
+                _queuedPhase = IsNightShiftNeeded ? CyclePhase.NightShift : CyclePhase.Summary;
             else
                 _queuedPhase = CyclePhase.Summary;
         }
-
-        private bool IsNightShiftNeeded() =>
-            nightRoster.EligibleCount > 0 ||
-            inspectors.GetPlan(new ShiftId(Day, ShiftType.Night), hasCustomers: false) != InspectorPlan.None;
     }
 }
