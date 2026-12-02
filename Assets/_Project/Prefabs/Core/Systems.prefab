@@ -94,8 +94,8 @@ MonoBehaviour:
     <EarliestDayShiftSlot>k__BackingField: 2
   storage:
     <FakeWallCapacity>k__BackingField: 3
-    <TrapdoorCapacity>k__BackingField: 4
-    <UnderCounterCapacity>k__BackingField: 2
+    <TrapdoorCapacity>k__BackingField: 2
+    <UnderCounterCapacity>k__BackingField: 1
     <BackroomCapacity>k__BackingField: 20
     <CoverAnimationSeconds>k__BackingField: 0.35
   debugOptions:
@@ -210,7 +210,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Systems.PauseController
   pauseAction: {fileID: 179017144153624134, guid: a7cc1e0272d78a24da5c3f37f913f010, type: 3}
-  screens: {fileID: 2843179646298097019}
 --- !u!114 &5543504121186766403
 MonoBehaviour:
   m_ObjectHideFlags: 0
