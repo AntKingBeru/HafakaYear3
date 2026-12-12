@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Pattern_Pattern3
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.MiniGame.GridPattern
   displayName: Pattern3
-  start: {x: 0, y: 0}
-  end: {x: 3, y: 3}
-  verticalWalls: 000000000000000000000000y
-  horizontalWalls: 000000000000000000000000y
+  start: {x: 0, y: 3}
+  end: {x: 3, y: 0}
+  verticalWalls: 000000000100000100010000y
+  horizontalWalls: 000100000100000000010000y
