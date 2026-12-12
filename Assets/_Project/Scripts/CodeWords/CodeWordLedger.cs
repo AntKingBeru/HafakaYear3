@@ -1,6 +1,6 @@
 // Issues a new code word each supplier visit and keeps all previous words (snitches may use old ones – rule 16).
-using System.Linq;
 using System.Collections.Generic;
+using System.Linq;
 using Hafaka.Core;
 using UnityEngine;
 

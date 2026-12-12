@@ -30,3 +30,9 @@
 .item-row .item-row__quantity { width: 40px; -unity-text-align: middle-center; margin-bottom: 0; }
 .item-row .unity-button { width: 32px; height: 28px; }
 .item-row .item-row__buy { width: 80px; }
+
+/* ---------- Mini-game ---------- */
+.minigame-panel { min-width: 560px; }
+.board-host { align-self: center; width: 480px; height: 480px; margin: 12px 0; }
+.grid-board { flex-grow: 1; }
+.panel .hint { font-size: 16px; color: rgb(190, 190, 190); -unity-text-align: middle-center; }

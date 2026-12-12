@@ -14,5 +14,8 @@ namespace Hafaka.EditorTools
         public const string BehaviourLibraryPath = DataRoot + "/Customers/CustomerBehaviourLibrary.asset";
 
         public const string CodeWordPoolPath = DataRoot + "/CodeWords/CodeWordPool.asset";
+        
+        public const string PatternsFolder = DataRoot + "/MiniGame/Patterns";
+        public const string PatternLibraryPath = DataRoot + "/MiniGame/GridPatternLibrary.asset";
     }
 }

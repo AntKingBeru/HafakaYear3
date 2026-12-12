@@ -13,6 +13,8 @@ namespace Hafaka.EditorTools
         // NOTE: Creates "<prefix><Name>.asset" in the definition's folder with its shown name already filled in.
         public static Object CreateInFolder(DataCollectionDefinition definition, string shownName)
         {
+            // NOTE: Folder FIRST – GenerateUniqueAssetPath returns "" when the folder doesn't exist yet (first asset of a new kind).
+            EnsureFolder(definition.AssetFolder);
             string path = AssetDatabase.GenerateUniqueAssetPath(
                 $"{definition.AssetFolder}/{definition.AssetNamePrefix}{ToFileName(shownName)}.asset");
             Object asset = CreateAt(definition.AssetType, path);
@@ -29,9 +31,12 @@ namespace Hafaka.EditorTools
             return asset;
         }
 
-        // NOTE: Creates an empty asset of the given ScriptableObject type at an exact path.
+        // NOTE: Creates an empty asset of the given ScriptableObject type at an exact path, making any missing folders.
         public static Object CreateAt(Type type, string path)
         {
+            if (string.IsNullOrEmpty(path))
+                throw new ArgumentException($"[Data Tools] No path given for the new {type.Name} asset.", nameof(path));
+
             EnsureFolder(Path.GetDirectoryName(path)?.Replace('\\', '/'));
             ScriptableObject asset = ScriptableObject.CreateInstance(type);
             AssetDatabase.CreateAsset(asset, path);
@@ -86,13 +91,14 @@ namespace Hafaka.EditorTools
             var builder = new StringBuilder();
             bool capitalizeNext = true;
 
-            foreach (var c in shownName.Trim())
+            foreach (char c in shownName.Trim())
             {
                 if (char.IsWhiteSpace(c))
                 {
                     capitalizeNext = true;
                     continue;
                 }
+                
                 if (Array.IndexOf(invalid, c) >= 0)
                     continue;
                 builder.Append(capitalizeNext ? char.ToUpperInvariant(c) : c);

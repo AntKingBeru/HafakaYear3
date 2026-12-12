@@ -1,0 +1,23 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/_Project/UI/Styles/Kiosk.uss?fileID=7433441132597879392&amp;guid=1c4d03286a5290f41b195d886aa4dc6e&amp;type=3#Kiosk"/>
+    <ui:VisualElement name="screen" class="screen-overlay">
+        <ui:VisualElement class="panel minigame-panel">
+            <ui:Label name="title-label" class="title" />
+            <ui:VisualElement name="play-area">
+                <ui:VisualElement class="info-row">
+                    <ui:Label name="timer-label" class="highlight" />
+                    <ui:Label name="score-label" />
+                </ui:VisualElement>
+                <ui:VisualElement name="board-host" class="board-host" />
+                <ui:Label text="Drag from the green dot to the gold dot. Red lines block the way." class="hint" />
+            </ui:VisualElement>
+            <ui:VisualElement name="results-area">
+                <ui:Label name="result-label" class="highlight" />
+                <ui:Label name="tier-label" />
+                <ui:VisualElement class="button-row">
+                    <ui:Button name="continue-button" text="Continue" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

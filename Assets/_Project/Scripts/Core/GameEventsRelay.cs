@@ -2,6 +2,7 @@ using Hafaka.Customers;
 using Hafaka.Economy;
 using Hafaka.Interactions;
 using Hafaka.Items;
+using Hafaka.MiniGame;
 using Hafaka.Shifts;
 using Hafaka.TimeSystem;
 using UnityEngine;
@@ -64,6 +65,14 @@ namespace Hafaka.Core
         [field: SerializeField] public UnityEvent<CustomerData> OnCustomerSnitched { get; private set; } = new();
         // NOTE: Raised by CustomerInteractable when the player clicks the customer. The customer menu opens on this.
         [field: SerializeField] public UnityEvent<CustomerData> OnCustomerInteractionRequested { get; private set; } = new();
+        #endregion
+        
+        #region Mini-Game
+        [field: SerializeField] public UnityEvent<CustomerData> OnMiniGameStarted { get; private set; } = new();
+        [field: SerializeField] public UnityEvent<GridPattern> OnMiniGamePatternLoaded { get; private set; } = new();
+        [field: SerializeField] public UnityEvent<MiniGameResult> OnMiniGameTimeUp { get; private set; } = new();
+        [field: SerializeField] public UnityEvent<MiniGameResult> OnMiniGameClosed { get; private set; } = new();
+        [field: SerializeField] public UnityEvent OnMiniGameCancelled { get; private set; } = new();
         #endregion
 
         #region Economy

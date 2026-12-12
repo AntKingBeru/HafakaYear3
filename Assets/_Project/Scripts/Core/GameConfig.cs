@@ -1,4 +1,5 @@
 using System;
+using Hafaka.MiniGame;
 using Hafaka.Shifts;
 using Hafaka.Storage;
 using UnityEngine;
@@ -28,6 +29,9 @@ namespace Hafaka.Core
         [Header("Kiosk")]
         [SerializeField] private StorageConfig storage = new();
         
+        [Header("Mini-Game")]
+        [SerializeField] private MiniGameConfig miniGame = new();
+        
         [Header("Debug")]
         [SerializeField] private DebugConfig debugOptions = new();
         
@@ -42,6 +46,7 @@ namespace Hafaka.Core
         public static EconomyConfig Economy => Current.economy;
         public static InspectorConfig Inspector => Current.inspector;
         public static StorageConfig Storage => Current.storage;
+        public static MiniGameConfig MiniGame => Current.miniGame;
         public static DebugConfig DebugOptions => Current.debugOptions;
 
         private static GameConfig Current
@@ -254,6 +259,28 @@ namespace Hafaka.Core
                 SpotKind.Backroom => BackroomCapacity,
                 _ => 1
             };
+        }
+        
+        [Serializable]
+        public class MiniGameConfig
+        {
+            [field: SerializeField, Min(1f), Tooltip("Real seconds the player gets to solve as many patterns as possible.")]
+            public float DurationSeconds { get; private set; } = 15f;
+
+            [field: SerializeField, Min(1), Tooltip("Patterns solved to unlock level 1 info.")]
+            public int Level1Score { get; private set; } = 2;
+
+            [field: SerializeField, Min(1), Tooltip("Patterns solved to unlock level 2 info. Treated as at least the level 1 score.")]
+            public int Level2Score { get; private set; } = 4;
+
+            // NOTE: Thresholds entered in the wrong order still work – level 2 never comes before level 1.
+            public RevealTier GetTier(int score)
+            {
+                int level2 = Mathf.Max(Level1Score, Level2Score);
+                if (score >= level2)
+                    return RevealTier.Level2;
+                return score >= Level1Score ? RevealTier.Level1 : RevealTier.None;
+            }
         }
         
         [Serializable]

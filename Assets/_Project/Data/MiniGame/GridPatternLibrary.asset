@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26c155478aa32a8419b9634b59432f5b, type: 3}
+  m_Name: GridPatternLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.MiniGame.GridPatternLibrary
+  patterns:
+  - {fileID: 11400000, guid: b6384dbd6e645554982ebeae87396903, type: 2}
+  - {fileID: 11400000, guid: bba5bf1292c52c541be657b256941515, type: 2}
+  - {fileID: 11400000, guid: 3f4994be8a2dc094fb75d9d953374d07, type: 2}
+  - {fileID: 11400000, guid: 8469868aaa0c29348aa2992dae5f2e16, type: 2}
+  - {fileID: 11400000, guid: 498eadca1b1ec6a4f963f438b38c8e2f, type: 2}
+  - {fileID: 11400000, guid: f3725e9e1c7b7514a9761eac434e04b0, type: 2}

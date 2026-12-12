@@ -85,7 +85,7 @@ MonoBehaviour:
     <MinWantedItems>k__BackingField: 1
     <MaxWantedItems>k__BackingField: 1
   economy:
-    <StartingMoney>k__BackingField: 100
+    <StartingMoney>k__BackingField: 250
     <RegularSaleMultiplier>k__BackingField: 1.5
     <BannedSaleMultiplier>k__BackingField: 3
   inspector:
@@ -98,9 +98,13 @@ MonoBehaviour:
     <UnderCounterCapacity>k__BackingField: 1
     <BackroomCapacity>k__BackingField: 20
     <CoverAnimationSeconds>k__BackingField: 0.35
+  miniGame:
+    <DurationSeconds>k__BackingField: 15
+    <Level1Score>k__BackingField: 2
+    <Level2Score>k__BackingField: 4
   debugOptions:
     <AutoCompleteInspection>k__BackingField: 1
-    <LogFlowEvents>k__BackingField: 1
+    <LogFlowEvents>k__BackingField: 0
 --- !u!114 &4035111854511783058
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -168,6 +172,21 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   <OnCustomerInteractionRequested>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnMiniGameStarted>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnMiniGamePatternLoaded>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnMiniGameTimeUp>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnMiniGameClosed>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnMiniGameCancelled>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
   <OnMoneyChanged>k__BackingField:

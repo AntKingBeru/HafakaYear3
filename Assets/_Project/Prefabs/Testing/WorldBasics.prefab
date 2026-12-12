@@ -23,6 +23,7 @@ GameObject:
   - component: {fileID: 4436493219120463769}
   - component: {fileID: 5644513385871705321}
   - component: {fileID: 1101751535307564328}
+  - component: {fileID: 3803343170275095735}
   m_Layer: 0
   m_Name: GameFlow
   m_TagString: Untagged
@@ -244,6 +245,19 @@ MonoBehaviour:
   cycle: {fileID: 878292981225609547}
   runner: {fileID: 1176647868693222364}
   codeWords: {fileID: 6643306884460382061}
+--- !u!114 &3803343170275095735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 161171527245697535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9be3e89507e4ea49ab1ff85fe7d3eb6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.MiniGame.MiniGameController
+  library: {fileID: 11400000, guid: 9f3af8eec3f1fa744bd1cc5c908c48ec, type: 2}
 --- !u!1 &1333260615918647635
 GameObject:
   m_ObjectHideFlags: 0
