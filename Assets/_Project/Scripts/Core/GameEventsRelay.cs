@@ -1,3 +1,4 @@
+// Single hub for every game-wide UnityEvent, grouped by system (Observer pattern). Runs at execution order -100.
 using Hafaka.Customers;
 using Hafaka.Economy;
 using Hafaka.Interactions;
@@ -14,7 +15,6 @@ namespace Hafaka.Core
     [DisallowMultipleComponent]
     public class GameEventsRelay : MonoBehaviour
     {
-        // NOTE: Singleton. Listeners subscribe in OnEnable and must null-check Instance in OnDisable (teardown order).
         public static GameEventsRelay Instance { get; private set; }
         
         public static bool TryGet(out GameEventsRelay relay)
@@ -24,49 +24,39 @@ namespace Hafaka.Core
         }
 
         #region Game State
-        // NOTE: Raised by PauseController. true = the pause menu is open.
         [field: SerializeField] public UnityEvent<bool> OnPauseChanged { get; private set; } = new();
-        // NOTE: Raised by ScreenStateTracker. true = any screen is open (time stops, cursor free, player frozen).
         [field: SerializeField] public UnityEvent<bool> OnScreenStateChanged { get; private set; } = new();
         #endregion
 
         #region Interaction
         [field: SerializeField] public UnityEvent<Interactable> OnInteractionTargetChanged { get; private set; } = new();
         [field: SerializeField] public UnityEvent<PickupItem> OnItemPickedUp { get; private set; } = new();
-        // NOTE: Raised by PlacementSpot.Store – placing, the first half of a swap, and deliveries.
         [field: SerializeField] public UnityEvent<PickupItem, PlacementSpot> OnItemPlaced { get; private set; } = new();
-        // NOTE: Raised by PickupItem.Consume when an item leaves the game (sold at the register).
         [field: SerializeField] public UnityEvent<PickupItem> OnItemRemoved { get; private set; } = new();
-        // NOTE: Raised by StorageCover when a hiding spot is opened (true) or closed (false).
         [field: SerializeField] public UnityEvent<PlacementSpot, bool> OnSpotAccessChanged { get; private set; } = new();
         #endregion
-        
+
         #region Time
-        // NOTE: Raised by GameClock once per whole in-game minute during a shift.
         [field: SerializeField] public UnityEvent<GameTime> OnMinuteTick { get; private set; } = new();
-        // NOTE: Raised by GameClock for every full hour passed (not the shift's opening hour).
         [field: SerializeField] public UnityEvent<GameTime> OnHourMark { get; private set; } = new();
-        // NOTE: Raised by GameClock when the shift's end time is reached (not when it's skipped).
-        [field: SerializeField] public UnityEvent OnShiftTimeElapsed { get; private set; } = new();
+        [field: SerializeField] public UnityEvent OnClockWindowElapsed { get; private set; } = new();
         #endregion
-        
-        #region Shift Cycle
+
+        #region Work Day
         [field: SerializeField] public UnityEvent<int> OnWorkDayStarted { get; private set; } = new();
-        [field: SerializeField] public UnityEvent<ShiftId> OnShiftStarted { get; private set; } = new();
-        [field: SerializeField] public UnityEvent<ShiftId> OnShiftEnded { get; private set; } = new();
+        [field: SerializeField] public UnityEvent<int, DayPhase> OnDayPhaseChanged { get; private set; } = new();
+        [field: SerializeField] public UnityEvent<int> OnCustomerHoursStarted { get; private set; } = new();
+        [field: SerializeField] public UnityEvent<int> OnCustomerHoursEnded { get; private set; } = new();
         [field: SerializeField] public UnityEvent<DaySummary> OnDaySummaryReady { get; private set; } = new();
         #endregion
 
         #region Customers
         [field: SerializeField] public UnityEvent<CustomerData> OnCustomerArrived { get; private set; } = new();
         [field: SerializeField] public UnityEvent<CustomerData, CustomerLeaveReason> OnCustomerLeft { get; private set; } = new();
-        [field: SerializeField] public UnityEvent<CustomerData> OnCustomerSentToNight { get; private set; } = new();
-        // NOTE: Guarantees an inspector next shift (handled by InspectorScheduler).
         [field: SerializeField] public UnityEvent<CustomerData> OnCustomerSnitched { get; private set; } = new();
-        // NOTE: Raised by CustomerInteractable when the player clicks the customer. The customer menu opens on this.
         [field: SerializeField] public UnityEvent<CustomerData> OnCustomerInteractionRequested { get; private set; } = new();
         #endregion
-        
+
         #region Mini-Game
         [field: SerializeField] public UnityEvent<CustomerData> OnMiniGameStarted { get; private set; } = new();
         [field: SerializeField] public UnityEvent<GridPattern> OnMiniGamePatternLoaded { get; private set; } = new();
@@ -86,7 +76,6 @@ namespace Hafaka.Core
         #region Supplier
         [field: SerializeField] public UnityEvent OnSupplierArrived { get; private set; } = new();
         [field: SerializeField] public UnityEvent<string> OnCodeWordIssued { get; private set; } = new();
-        // NOTE: Everything ordered this visit.
         [field: SerializeField] public UnityEvent<ItemDefinition[]> OnSupplyDelivered { get; private set; } = new();
         [field: SerializeField] public UnityEvent OnSupplierVisitFinished { get; private set; } = new();
         #endregion
@@ -104,7 +93,6 @@ namespace Hafaka.Core
                 Destroy(this);
                 return;
             }
-            
             Instance = this;
         }
 

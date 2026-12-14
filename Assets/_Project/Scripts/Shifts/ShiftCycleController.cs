@@ -1,42 +1,41 @@
-// Drives the work-day loop (State pattern): Supplier -> Day shift -> Night shift (if anything is scheduled)
-// -> Summary -> next day.
 using Hafaka.Core;
 using Hafaka.Customers;
 using Hafaka.Economy;
 using Hafaka.Inspection;
 using Hafaka.Supplier;
+using Hafaka.TimeSystem;
 using UnityEngine;
 
 namespace Hafaka.Shifts
 {
-    public enum CyclePhase { None, Supplier, DayShift, NightShift, Summary }
-
     public class ShiftCycleController : MonoBehaviour
     {
+        [Tooltip("Runs the clock for the prep and after-hours phases (customer hours use it through the runner).")]
+        [SerializeField] private GameClock clock;
         [SerializeField] private ShiftRunner runner;
         [SerializeField] private SupplierService supplier;
         [SerializeField] private InspectorScheduler inspectors;
         [SerializeField] private CustomerSourceProvider customerSources;
-        [SerializeField] private NightShiftRoster nightRoster;
         [SerializeField] private WorkDayLedger ledger;
 
         public int Day { get; private set; }
-        public CyclePhase Phase { get; private set; } = CyclePhase.None;
+        public DayPhase Phase { get; private set; } = DayPhase.None;
+        
+        private DayPhase _queuedPhase = DayPhase.None;
 
-        // NOTE: Whether tonight has a night shift: anyone (non-snitch) was sent, or an inspector is due tonight.
-        public bool IsNightShiftNeeded =>
-            nightRoster.EligibleCount > 0 ||
-            inspectors.GetPlan(new ShiftId(Day, ShiftType.Night), hasCustomers: false) != InspectorPlan.None;
-
-        // NOTE: Transitions are queued and applied in Update – never inside an event callback (no re-entrant states).
-        private CyclePhase _queuedPhase = CyclePhase.None;
+        private void Awake()
+        {
+            if (!clock || !runner || !supplier || !inspectors || !customerSources || !ledger)
+                Debug.LogError("[ShiftCycleController] Clock, Runner, Supplier, Inspectors, Customer Sources and Ledger must be assigned.", this);
+        }
 
         private void OnEnable()
         {
             if (!GameEventsRelay.TryGet(out GameEventsRelay relay))
                 return;
             relay.OnSupplierVisitFinished.AddListener(HandleSupplierVisitFinished);
-            relay.OnShiftEnded.AddListener(HandleShiftEnded);
+            relay.OnClockWindowElapsed.AddListener(HandleClockWindowElapsed);
+            relay.OnCustomerHoursEnded.AddListener(HandleCustomerHoursEnded);
         }
 
         private void OnDisable()
@@ -44,79 +43,82 @@ namespace Hafaka.Shifts
             if (!GameEventsRelay.TryGet(out GameEventsRelay relay))
                 return;
             relay.OnSupplierVisitFinished.RemoveListener(HandleSupplierVisitFinished);
-            relay.OnShiftEnded.RemoveListener(HandleShiftEnded);
+            relay.OnClockWindowElapsed.RemoveListener(HandleClockWindowElapsed);
+            relay.OnCustomerHoursEnded.RemoveListener(HandleCustomerHoursEnded);
         }
-
-        // NOTE: The game opens with the supplier on day 1 (first code word and starting stock).
-        private void Start() => _queuedPhase = CyclePhase.Supplier;
+        
+        private void Start() => _queuedPhase = DayPhase.Supplier;
 
         private void Update()
         {
-            if (_queuedPhase == CyclePhase.None)
+            if (_queuedPhase == DayPhase.None)
                 return;
-            CyclePhase next = _queuedPhase;
-            _queuedPhase = CyclePhase.None;
+            DayPhase next = _queuedPhase;
+            _queuedPhase = DayPhase.None;
             EnterPhase(next);
         }
 
         // NOTE: The summary screen calls this when the player continues.
         public void AcknowledgeSummary()
         {
-            if (Phase == CyclePhase.Summary)
-                _queuedPhase = CyclePhase.Supplier;
+            if (Phase == DayPhase.Summary)
+                _queuedPhase = DayPhase.Supplier;
         }
 
-        private void EnterPhase(CyclePhase phase)
+        private void EnterPhase(DayPhase phase)
         {
             Phase = phase;
+            GameEventsRelay.TryGet(out GameEventsRelay relay);
+
+            if (phase == DayPhase.Supplier)
+            {
+                Day++;
+                if (relay)
+                    relay.OnWorkDayStarted.Invoke(Day);
+            }
+            if (relay)
+                relay.OnDayPhaseChanged.Invoke(Day, phase);
+
             switch (phase)
             {
-                case CyclePhase.Supplier:
-                    BeginWorkDay();
+                case DayPhase.Supplier:
+                    supplier.BeginVisit();
                     break;
-                case CyclePhase.DayShift:
-                    StartShift(ShiftType.Day);
+                case DayPhase.Prep:
+                case DayPhase.AfterHours:
+                    Vector2 window = GameConfig.Shifts.GetWindowMinutes(phase);
+                    clock.StartWindow(Day, window.x, window.y);
                     break;
-                case CyclePhase.NightShift:
-                    StartShift(ShiftType.Night);
+                case DayPhase.CustomerHours:
+                    runner.Begin(Day, customerSources.DaySource, inspectors.GetPlan(Day));
                     break;
-                case CyclePhase.Summary:
-                    if (GameEventsRelay.TryGet(out GameEventsRelay relay))
+                case DayPhase.Summary:
+                    if (relay)
                         relay.OnDaySummaryReady.Invoke(ledger.BuildSummary());
                     break;
             }
         }
 
-        private void BeginWorkDay()
-        {
-            Day++;
-            nightRoster.Clear(); // NOTE: Anyone who didn't get a turn last night is gone.
-            if (GameEventsRelay.TryGet(out GameEventsRelay relay))
-                relay.OnWorkDayStarted.Invoke(Day); // NOTE: Resets the ledger before any purchase.
-            supplier.BeginVisit();
-        }
-
-        private void StartShift(ShiftType type)
-        {
-            var shift = new ShiftId(Day, type);
-            ICustomerSource source = customerSources.GetSource(type);
-            InspectorPlan plan = inspectors.GetPlan(shift, source.RemainingCount > 0);
-            runner.Begin(shift, source, plan);
-        }
-
         private void HandleSupplierVisitFinished()
         {
-            if (Phase == CyclePhase.Supplier)
-                _queuedPhase = CyclePhase.DayShift;
+            if (Phase == DayPhase.Supplier)
+                _queuedPhase = DayPhase.Prep;
+        }
+        
+        private void HandleClockWindowElapsed()
+        {
+            _queuedPhase = Phase switch
+            {
+                DayPhase.Prep => DayPhase.CustomerHours,
+                DayPhase.AfterHours => DayPhase.Summary,
+                _ => _queuedPhase
+            };
         }
 
-        // NOTE: Day goes straight into night if anyone was sent or an inspector is due; otherwise to the summary.
-        private void HandleShiftEnded(ShiftId shift)
+        private void HandleCustomerHoursEnded(int day)
         {
-            if (shift.Type == ShiftType.Day)
-                _queuedPhase = IsNightShiftNeeded ? CyclePhase.NightShift : CyclePhase.Summary;
-            else
-                _queuedPhase = CyclePhase.Summary;
+            if (Phase == DayPhase.CustomerHours)
+                _queuedPhase = DayPhase.AfterHours;
         }
     }
 }

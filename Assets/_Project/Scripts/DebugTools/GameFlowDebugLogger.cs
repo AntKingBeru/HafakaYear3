@@ -1,9 +1,9 @@
-// Logs every game-flow and storage event to the Console, stamped with in-game time, for testing without UI.
 using Hafaka.Core;
 using Hafaka.Customers;
 using Hafaka.Economy;
 using Hafaka.Interactions;
 using Hafaka.Items;
+using Hafaka.MiniGame;
 using Hafaka.Shifts;
 using Hafaka.TimeSystem;
 using UnityEngine;
@@ -17,22 +17,25 @@ namespace Hafaka.DebugTools
 
         private void OnEnable() => Bind(true);
         private void OnDisable() => Bind(false);
-
-        // NOTE: One list for subscribe AND unsubscribe, so they can never drift apart.
+        
         private void Bind(bool subscribe)
         {
             if (!GameEventsRelay.TryGet(out GameEventsRelay r))
                 return;
             Toggle(r.OnScreenStateChanged, LogScreenState, subscribe);
             Toggle(r.OnWorkDayStarted, LogWorkDayStarted, subscribe);
-            Toggle(r.OnShiftStarted, LogShiftStarted, subscribe);
-            Toggle(r.OnShiftEnded, LogShiftEnded, subscribe);
+            Toggle(r.OnDayPhaseChanged, LogDayPhase, subscribe);
+            Toggle(r.OnCustomerHoursStarted, LogCustomerHoursStarted, subscribe);
+            Toggle(r.OnCustomerHoursEnded, LogCustomerHoursEnded, subscribe);
             Toggle(r.OnHourMark, LogHourMark, subscribe);
             Toggle(r.OnCustomerArrived, LogCustomerArrived, subscribe);
             Toggle(r.OnCustomerLeft, LogCustomerLeft, subscribe);
-            Toggle(r.OnCustomerSentToNight, LogSentToNight, subscribe);
             Toggle(r.OnCustomerSnitched, LogSnitched, subscribe);
             Toggle(r.OnCustomerInteractionRequested, LogCustomerInteraction, subscribe);
+            Toggle(r.OnMiniGameStarted, LogMiniGameStarted, subscribe);
+            Toggle(r.OnMiniGameTimeUp, LogMiniGameTimeUp, subscribe);
+            Toggle(r.OnMiniGameClosed, LogMiniGameClosed, subscribe);
+            Toggle(r.OnMiniGameCancelled, LogMiniGameCancelled, subscribe);
             Toggle(r.OnItemPickedUp, LogItemPickedUp, subscribe);
             Toggle(r.OnItemPlaced, LogItemPlaced, subscribe);
             Toggle(r.OnItemRemoved, LogItemRemoved, subscribe);
@@ -50,12 +53,16 @@ namespace Hafaka.DebugTools
 
         private void LogScreenState(bool anyOpen) => Log(anyOpen ? "Screen opened – time frozen." : "All screens closed.");
         private void LogWorkDayStarted(int day) => Log($"===== WORK DAY {day} =====");
-        private void LogShiftStarted(ShiftId shift) => Log($"{shift} started.");
-        private void LogShiftEnded(ShiftId shift) => Log($"{shift} ended.");
+        private void LogDayPhase(int day, DayPhase phase) => Log($"Phase: {phase}.");
+        private void LogCustomerHoursStarted(int day) => Log("Kiosk open – customers start coming.");
+        private void LogCustomerHoursEnded(int day) => Log("Customer hours over.");
         private void LogHourMark(GameTime time) => Log("Hour mark.");
-        private void LogSentToNight(CustomerData c) => Log($"{c} sent to the night shift.");
         private void LogSnitched(CustomerData c) => Log($"!!! {c} SNITCHED.");
-        private void LogCustomerInteraction(CustomerData c) => Log($"Player clicked {c} – the customer menu opens here in Phase 3.");
+        private void LogCustomerInteraction(CustomerData c) => Log($"Player talked to {c}.");
+        private void LogMiniGameStarted(CustomerData c) => Log($"Mini-game started for {(c != null ? c.ToString() : "a test run")}.");
+        private void LogMiniGameTimeUp(MiniGameResult r) => Log($"Mini-game over: {r.Score} solved → {r.Tier}.");
+        private void LogMiniGameClosed(MiniGameResult r) => Log("Mini-game closed.");
+        private void LogMiniGameCancelled() => Log("Mini-game cancelled.");
         private void LogItemPickedUp(PickupItem item) => Log($"Picked up {ItemName(item)}.");
         private void LogItemPlaced(PickupItem item, PlacementSpot spot) => Log($"{ItemName(item)} stored in {spot.name} ({spot.Kind}).");
         private void LogItemRemoved(PickupItem item) => Log($"{ItemName(item)} removed from the kiosk.");
@@ -64,7 +71,7 @@ namespace Hafaka.DebugTools
         private void LogSupplierArrived() => Log("Supplier arrived at the back of the kiosk.");
         private void LogCodeWord(string word) => Log($"New code word: \"{word}\"");
         private void LogInspectorArrived() => Log(">>> INSPECTOR at the window.");
-        private void LogInspectionCompleted() => Log(">>> Inspection complete – shift ends.");
+        private void LogInspectionCompleted() => Log(">>> Inspection complete – customer hours end.");
 
         private void LogCustomerArrived(CustomerData c)
         {

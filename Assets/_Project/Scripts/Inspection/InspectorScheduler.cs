@@ -1,4 +1,3 @@
-// Decides how (if at all) the inspector visits each shift: scheduled days and snitch-triggered visits.
 using System.Collections.Generic;
 using Hafaka.Core;
 using Hafaka.Customers;
@@ -9,16 +8,14 @@ namespace Hafaka.Inspection
 {
     public class InspectorScheduler : MonoBehaviour
     {
-        // NOTE: Shifts with a guaranteed inspector because someone snitched in the shift before.
-        private readonly HashSet<ShiftId> _snitchTriggeredShifts = new();
-        private ShiftId _currentShift;
-        private bool _hasCurrentShift;
+        private readonly HashSet<int> _snitchTriggeredDays = new();
+        private int _currentDay;
 
         private void OnEnable()
         {
             if (!GameEventsRelay.TryGet(out GameEventsRelay relay))
                 return;
-            relay.OnShiftStarted.AddListener(HandleShiftStarted);
+            relay.OnCustomerHoursStarted.AddListener(HandleCustomerHoursStarted);
             relay.OnCustomerSnitched.AddListener(HandleCustomerSnitched);
             relay.OnInspectorArrived.AddListener(HandleInspectorArrived);
         }
@@ -27,54 +24,42 @@ namespace Hafaka.Inspection
         {
             if (!GameEventsRelay.TryGet(out GameEventsRelay relay))
                 return;
-            relay.OnShiftStarted.RemoveListener(HandleShiftStarted);
+            relay.OnCustomerHoursStarted.RemoveListener(HandleCustomerHoursStarted);
             relay.OnCustomerSnitched.RemoveListener(HandleCustomerSnitched);
             relay.OnInspectorArrived.RemoveListener(HandleInspectorArrived);
         }
-
-        // NOTE: Scheduled days win over snitch visits; a snitch-only night shift gets just the inspector.
-        public InspectorPlan GetPlan(ShiftId shift, bool hasCustomers)
+        
+        public InspectorPlan GetPlan(int day)
         {
-            if (shift.IsFirstShiftOfGame)
+            if (day <= 1)
                 return InspectorPlan.None;
-            if (IsScheduled(shift))
-                return InspectorPlan.AtEndOfShift;
-            if (!_snitchTriggeredShifts.Contains(shift))
-                return InspectorPlan.None;
-            if (shift.Type == ShiftType.Night && !hasCustomers)
-                return InspectorPlan.OnlyVisitor;
-            return InspectorPlan.ReplaceRandomCustomer;
+            if (IsScheduled(day))
+                return InspectorPlan.AtClosing;
+            return _snitchTriggeredDays.Contains(day) ? InspectorPlan.ReplaceRandomCustomer : InspectorPlan.None;
         }
 
-        // NOTE: Scheduled inspectors only ever come in the DAY shift.
-        private static bool IsScheduled(ShiftId shift) =>
-            shift.Type == ShiftType.Day && GameConfig.Inspector.IsScheduledDay(shift.Day);
+        private static bool IsScheduled(int day) => GameConfig.Inspector.IsScheduledDay(day);
 
-        private void HandleShiftStarted(ShiftId shift)
-        {
-            _currentShift = shift;
-            _hasCurrentShift = true;
-        }
-
-        // NOTE: Ignored if an inspector is already coming next shift.
+        private void HandleCustomerHoursStarted(int day) => _currentDay = day;
+        
         private void HandleCustomerSnitched(CustomerData customer)
         {
-            if (!_hasCurrentShift)
+            if (_currentDay <= 0)
                 return;
-            ShiftId target = _currentShift.Next;
+            int target = _currentDay + 1;
 
-            if (IsScheduled(target) || !_snitchTriggeredShifts.Add(target))
+            if (IsScheduled(target) || !_snitchTriggeredDays.Add(target))
             {
-                Debug.Log($"[InspectorScheduler] Snitch by {customer} ignored – an inspector is already due on {target}.");
+                Debug.Log($"[InspectorScheduler] Snitch by {customer} ignored – an inspector is already due on day {target}.");
                 return;
             }
-            Debug.Log($"[InspectorScheduler] {customer} snitched – inspector guaranteed on {target}.");
+            Debug.Log($"[InspectorScheduler] {customer} snitched – inspector guaranteed on day {target}.");
         }
 
         private void HandleInspectorArrived()
         {
-            if (_hasCurrentShift)
-                _snitchTriggeredShifts.Remove(_currentShift);
+            if (_currentDay > 0)
+                _snitchTriggeredDays.Remove(_currentDay);
         }
     }
 }

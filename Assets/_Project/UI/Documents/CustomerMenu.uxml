@@ -9,7 +9,7 @@
             <ui:Label name="feedback-label" class="feedback" />
             <ui:VisualElement class="button-row">
                 <ui:Button name="sell-button" text="Sell" />
-                <ui:Button name="send-button" text="Send to night shift" />
+                <ui:Button name="send-button" text="Send away" />
                 <ui:Button name="back-button" text="Back" />
             </ui:VisualElement>
         </ui:VisualElement>

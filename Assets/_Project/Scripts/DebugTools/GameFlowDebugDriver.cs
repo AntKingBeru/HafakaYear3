@@ -1,4 +1,3 @@
-// Right-click (⋮) menu on this component: testing shortcuts and cheats for the game flow in Play Mode.
 using Hafaka.CodeWords;
 using Hafaka.Customers;
 using Hafaka.Inspection;
@@ -6,6 +5,7 @@ using Hafaka.Items;
 using Hafaka.Selling;
 using Hafaka.Shifts;
 using Hafaka.Supplier;
+using Hafaka.TimeSystem;
 using UnityEngine;
 
 namespace Hafaka.DebugTools
@@ -20,6 +20,7 @@ namespace Hafaka.DebugTools
         [SerializeField] private InspectionController inspection;
         [SerializeField] private ShiftCycleController cycle;
         [SerializeField] private ShiftRunner runner;
+        [SerializeField] private GameClock clock;
         [SerializeField] private CodeWordLedger codeWords;
 
         [ContextMenu("1 Supplier - Order one of each item")]
@@ -52,8 +53,8 @@ namespace Hafaka.DebugTools
                 Debug.Log("[Debug] Not sold – that's not what the customer asked for.");
         }
 
-        [ContextMenu("4 Customer - Send to night shift")]
-        private void SendToNight() => desk.SendCurrentToNight();
+        [ContextMenu("4 Customer - Send away")]
+        private void SendAway() => desk.SendAway();
 
         [ContextMenu("5 Customer - Force a snitch check")]
         private void ShowBannedItem() => window.ReportBannedItemVisible();
@@ -75,22 +76,28 @@ namespace Hafaka.DebugTools
             }
             desk.TrySell(customer.WantedItems[0]);
         }
-
-        [ContextMenu("Cheat - Skip to night shift")]
-        private void SkipToNightShift()
+        
+        [ContextMenu("Cheat - Fast-forward to end of phase")]
+        private void FastForwardPhase()
         {
-            if (!runner.IsRunning || runner.CurrentShift.Type != ShiftType.Day)
+            if (!clock.IsRunning)
             {
-                Debug.Log($"[Debug] Only works during the day shift (now: {cycle.Phase}).");
+                Debug.Log($"[Debug] Only while the clock runs (prep, customer hours, after hours) – now: {cycle.Phase}.");
                 return;
             }
-            if (!cycle.IsNightShiftNeeded)
+            clock.CompleteNow();
+        }
+        
+        [ContextMenu("Cheat - Skip to after hours")]
+        private void SkipToAfterHours()
+        {
+            if (!runner.IsRunning)
             {
-                Debug.Log("[Debug] No night shift tonight – send a customer to the night shift first.");
+                Debug.Log($"[Debug] Only works during customer hours (now: {cycle.Phase}).");
                 return;
             }
 
-            Debug.Log("[Debug] Skipping the rest of the day shift.");
+            Debug.Log("[Debug] Skipping the rest of customer hours.");
             runner.EndEarly();
         }
 

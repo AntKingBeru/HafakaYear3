@@ -17,7 +17,6 @@ GameObject:
   - component: {fileID: 1368823163208804474}
   - component: {fileID: 5969235687372697495}
   - component: {fileID: 6643306884460382061}
-  - component: {fileID: 286269634672692424}
   - component: {fileID: 2226216074876774247}
   - component: {fileID: 7727191149804223754}
   - component: {fileID: 4436493219120463769}
@@ -70,11 +69,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c6245434e850bba47a493e967f1c460d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Shifts.ShiftCycleController
+  clock: {fileID: 673133413746501497}
   runner: {fileID: 1176647868693222364}
   supplier: {fileID: 1262824546262288065}
   inspectors: {fileID: 6856128148073518322}
   customerSources: {fileID: 5969235687372697495}
-  nightRoster: {fileID: 286269634672692424}
   ledger: {fileID: 4436493219120463769}
 --- !u!114 &1176647868693222364
 MonoBehaviour:
@@ -145,7 +144,6 @@ MonoBehaviour:
   catalog: {fileID: 11400000, guid: 272cdb65a09990843ac409db6e335e32, type: 2}
   behaviourLibrary: {fileID: 11400000, guid: dd456d55b50bc504680dbbfa5c947952, type: 2}
   codeWords: {fileID: 6643306884460382061}
-  nightRoster: {fileID: 286269634672692424}
 --- !u!114 &6643306884460382061
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -159,18 +157,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.CodeWords.CodeWordLedger
   pool: {fileID: 11400000, guid: f75a443396229014b98bd76321c32449, type: 2}
---- !u!114 &286269634672692424
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 161171527245697535}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b068353826febb44cbbfe45906caca51, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Customers.NightShiftRoster
 --- !u!114 &2226216074876774247
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -185,8 +171,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Customers.CustomerServiceDesk
   window: {fileID: 2359408619859645865}
   wallet: {fileID: 7727191149804223754}
-  nightRoster: {fileID: 286269634672692424}
-  runner: {fileID: 1176647868693222364}
 --- !u!114 &7727191149804223754
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -244,6 +228,7 @@ MonoBehaviour:
   inspection: {fileID: 1368823163208804474}
   cycle: {fileID: 878292981225609547}
   runner: {fileID: 1176647868693222364}
+  clock: {fileID: 673133413746501497}
   codeWords: {fileID: 6643306884460382061}
 --- !u!114 &3803343170275095735
 MonoBehaviour:

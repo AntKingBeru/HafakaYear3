@@ -1,4 +1,3 @@
-// Where a shift's customers come from (Strategy): new random customers by day, the sent-over roster by night.
 namespace Hafaka.Customers
 {
     public interface ICustomerSource
@@ -21,16 +20,5 @@ namespace Hafaka.Customers
             customer = _factory.Create();
             return customer != null;
         }
-    }
-
-    public class NightCustomerSource : ICustomerSource
-    {
-        private readonly NightShiftRoster _roster;
-
-        public NightCustomerSource(NightShiftRoster roster) => _roster = roster;
-
-        public int RemainingCount => _roster.EligibleCount;
-
-        public bool TryGetNext(out CustomerData customer) => _roster.TryTakeNext(out customer);
     }
 }

@@ -1,11 +1,9 @@
-// Customer menu: what the customer said, Sell (the register item) and Send to night shift.
-// Opens when the player clicks the customer; closes when they leave.
 using Hafaka.Core;
 using Hafaka.Customers;
 using Hafaka.Interactions;
 using Hafaka.Selling;
-using Hafaka.Shifts;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Hafaka.UI.Screens
 {
@@ -13,31 +11,28 @@ namespace Hafaka.UI.Screens
     {
         [SerializeField] private RegisterCheckout register;
         [SerializeField] private CustomerServiceDesk desk;
-        [Tooltip("Used to tell day from night (\"Send to night shift\" vs \"Send away\").")]
-        [SerializeField] private ShiftRunner runner;
 
-        private UnityEngine.UIElements.Label _requestLabel;
-        private UnityEngine.UIElements.Label _wantsLabel;
-        private UnityEngine.UIElements.Label _registerLabel;
-        private UnityEngine.UIElements.Label _feedbackLabel;
-        private UnityEngine.UIElements.Button _sellButton;
-        private UnityEngine.UIElements.Button _sendButton;
-        private CustomerData _customer; // NOTE: Who this menu is about. Null while closed.
+        private Label _requestLabel;
+        private Label _wantsLabel;
+        private Label _registerLabel;
+        private Label _feedbackLabel;
+        private Button _sellButton;
+        private CustomerData _customer;
 
         private void Awake()
         {
-            if (!register || !desk || !runner)
-                Debug.LogError("[CustomerMenuScreen] Register, Desk and Runner must be assigned.", this);
+            if (!register || !desk)
+                Debug.LogError("[CustomerMenuScreen] Register and Desk must be assigned.", this);
         }
 
         protected override void BindScreen()
         {
-            _requestLabel = Find<UnityEngine.UIElements.Label>("request-label");
-            _wantsLabel = Find<UnityEngine.UIElements.Label>("wants-label");
-            _registerLabel = Find<UnityEngine.UIElements.Label>("register-label");
-            _feedbackLabel = Find<UnityEngine.UIElements.Label>("feedback-label");
+            _requestLabel = Find<Label>("request-label");
+            _wantsLabel = Find<Label>("wants-label");
+            _registerLabel = Find<Label>("register-label");
+            _feedbackLabel = Find<Label>("feedback-label");
             _sellButton = BindButton("sell-button", HandleSell);
-            _sendButton = BindButton("send-button", HandleSend);
+            BindButton("send-button", HandleSendAway);
             BindButton("back-button", Close);
         }
 
@@ -62,15 +57,13 @@ namespace Hafaka.UI.Screens
             Open();
             Redraw();
         }
-
-        // NOTE: Served (bought everything) or sent away – either way the menu has nothing left to show.
+        
         private void HandleCustomerLeft(CustomerData customer, CustomerLeaveReason reason)
         {
             if (customer == _customer)
                 Close();
         }
-
-        // NOTE: Name and value are read BEFORE selling – a sold item is destroyed.
+        
         private void HandleSell()
         {
             PickupItem item = register.ItemOnRegister;
@@ -92,15 +85,14 @@ namespace Hafaka.UI.Screens
             }
 
             if (!IsOpen)
-                return; // NOTE: That was their last item – they left and the menu already closed.
+                return;
             _feedbackLabel.text = $"Sold {itemName} for {value}.";
             Redraw();
         }
-
-        // NOTE: The customer leaves (OnCustomerLeft closes the menu); Close() is a safety net.
-        private void HandleSend()
+        
+        private void HandleSendAway()
         {
-            desk.SendCurrentToNight();
+            desk.SendAway();
             Close();
         }
 
@@ -117,9 +109,6 @@ namespace Hafaka.UI.Screens
                 ? $"On the register: {UIText.ItemName(register.ItemOnRegister)}"
                 : "The register is empty - put the item on it first.";
             _sellButton.SetEnabled(hasItem);
-
-            bool isNight = runner && runner.CurrentShift.Type == ShiftType.Night;
-            _sendButton.text = isNight ? "Send away" : "Send to night shift";
         }
     }
 }

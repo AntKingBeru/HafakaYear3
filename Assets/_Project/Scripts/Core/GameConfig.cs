@@ -155,12 +155,19 @@ namespace Hafaka.Core
         [Serializable]
         public class ShiftConfig
         {
-            [field: SerializeField, Range(0, 23)] public int DayStartHour { get; private set; } = 7;
-            [field: SerializeField, Range(0, 23)] public int DayEndHour { get; private set; } = 14;
-            [field: SerializeField, Range(0, 23)] public int NightStartHour { get; private set; } = 19;
-            
-            [field: SerializeField, Range(0, 23), Tooltip("At or before the start hour = after midnight (2 = 02:00).")]
-            public int NightEndHour { get; private set; } = 2;
+            [field: SerializeField, Range(1, 23),
+                    Tooltip("Customer hours start: the first customer arrives at this hour.")]
+            public int OpenHour { get; private set; } = 7;
+
+            [field: SerializeField, Range(1, 23),
+                    Tooltip("Customer hours end: nobody arrives at or after this hour.")]
+            public int CloseHour { get; private set; } = 14;
+
+            [field: SerializeField, Range(0, 180), Tooltip("In-game minutes of getting ready before opening (no customers).")]
+            public int PrepMinutes { get; private set; } = 60;
+
+            [field: SerializeField, Range(0, 240), Tooltip("In-game minutes after closing before the business day ends and the summary shows.")]
+            public int AfterHoursMinutes { get; private set; } = 60;
 
             [field: SerializeField, Min(0f), Tooltip("Shortest gap (in-game minutes) between a customer leaving and the next arriving.")]
             public float MinCustomerGapMinutes { get; private set; } = 2f;
@@ -168,18 +175,22 @@ namespace Hafaka.Core
             [field: SerializeField, Min(0f), Tooltip("Longest gap (in-game minutes) between a customer leaving and the next arriving.")]
             public float MaxCustomerGapMinutes { get; private set; } = 4f;
             
-            public Vector2 GetWindowMinutes(ShiftType type)
+            public Vector2 GetWindowMinutes(DayPhase phase)
             {
-                int start = type == ShiftType.Day ? DayStartHour : NightStartHour;
-                int end = type == ShiftType.Day ? DayEndHour : NightEndHour;
-                if (end <= start)
-                    end += 24;
-                return new Vector2(start * 60f, end * 60f);
+                float open = OpenHour * 60f;
+                float close = Mathf.Max(OpenHour + 1, CloseHour) * 60f;
+                return phase switch
+                {
+                    DayPhase.Prep => new Vector2(Mathf.Max(0f, open - PrepMinutes), open),
+                    DayPhase.CustomerHours => new Vector2(open, close),
+                    DayPhase.AfterHours => new Vector2(close, close + AfterHoursMinutes),
+                    _ => Vector2.zero
+                };
             }
 
             public float GetRandomCustomerGap() =>
                 UnityEngine.Random.Range(Mathf.Min(MinCustomerGapMinutes, MaxCustomerGapMinutes),
-                    Mathf.Max(MinCustomerGapMinutes, MaxCustomerGapMinutes));
+                                         Mathf.Max(MinCustomerGapMinutes, MaxCustomerGapMinutes));
         }
 
         [Serializable]

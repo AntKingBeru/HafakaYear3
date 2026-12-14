@@ -1,5 +1,3 @@
-// Runs one shift: visitors arrive one at a time with a 2-4 minute gap until closing, the inspector is placed,
-// and the shift ends on time (or early).
 using Hafaka.Core;
 using Hafaka.Customers;
 using Hafaka.Inspection;
@@ -17,13 +15,13 @@ namespace Hafaka.Shifts
         private readonly InspectorArrivalPicker _inspectorPicker = new();
         private ICustomerSource _source;
         private InspectorPlan _inspectorPlan;
-        private int _arrivalCount; // NOTE: Visitors who reached the window this shift.
+        private int _arrivalCount;
         private bool _inspectorHandled;
-        private bool _timeElapsed; // NOTE: Time's up – only waiting for the current visitor to finish.
-        private bool _arrivalPending; // NOTE: Someone is on their way and arrives at _nextArrivalMinute.
+        private bool _timeElapsed;
+        private bool _arrivalPending;
         private float _nextArrivalMinute;
 
-        public ShiftId CurrentShift { get; private set; }
+        public int CurrentDay { get; private set; }
         public bool IsRunning { get; private set; }
 
         private bool InspectorStillDue => _inspectorPlan != InspectorPlan.None && !_inspectorHandled;
@@ -38,7 +36,7 @@ namespace Hafaka.Shifts
         {
             if (!GameEventsRelay.TryGet(out GameEventsRelay relay))
                 return;
-            relay.OnShiftTimeElapsed.AddListener(HandleShiftTimeElapsed);
+            relay.OnClockWindowElapsed.AddListener(HandleClockWindowElapsed);
             relay.OnCustomerLeft.AddListener(HandleCustomerLeft);
             relay.OnInspectionCompleted.AddListener(HandleInspectionCompleted);
         }
@@ -47,15 +45,14 @@ namespace Hafaka.Shifts
         {
             if (!GameEventsRelay.TryGet(out GameEventsRelay relay))
                 return;
-            relay.OnShiftTimeElapsed.RemoveListener(HandleShiftTimeElapsed);
+            relay.OnClockWindowElapsed.RemoveListener(HandleClockWindowElapsed);
             relay.OnCustomerLeft.RemoveListener(HandleCustomerLeft);
             relay.OnInspectionCompleted.RemoveListener(HandleInspectionCompleted);
         }
-
-        // NOTE: Called by ShiftCycleController. The first visitor arrives right at opening time.
-        public void Begin(ShiftId shift, ICustomerSource source, InspectorPlan inspectorPlan)
+        
+        public void Begin(int day, ICustomerSource source, InspectorPlan inspectorPlan)
         {
-            CurrentShift = shift;
+            CurrentDay = day;
             _source = source;
             _inspectorPlan = inspectorPlan;
             _arrivalCount = 0;
@@ -64,11 +61,11 @@ namespace Hafaka.Shifts
             _arrivalPending = false;
             IsRunning = true;
 
-            Vector2 hours = GameConfig.Shifts.GetWindowMinutes(shift.Type);
-            clock.StartShift(shift.Day, hours.x, hours.y);
-            _inspectorPicker.Reset(shift.Type, hours.x, hours.y);
+            Vector2 hours = GameConfig.Shifts.GetWindowMinutes(DayPhase.CustomerHours);
+            clock.StartWindow(day, hours.x, hours.y);
+            _inspectorPicker.Reset(hours.x, hours.y);
             if (GameEventsRelay.TryGet(out GameEventsRelay relay))
-                relay.OnShiftStarted.Invoke(shift);
+                relay.OnCustomerHoursStarted.Invoke(day);
 
             TryBringNextVisitor();
         }
@@ -77,21 +74,18 @@ namespace Hafaka.Shifts
         {
             if (!IsRunning)
                 return;
-            _inspectorHandled = true; // NOTE: First, so a leaving visitor can't bring a due inspector in.
-
-            // NOTE: Completing the inspection ends the shift through HandleInspectionCompleted and frees the controller.
+            _inspectorHandled = true;
+            
             if (window.IsInspectorPresent)
                 inspection.Complete();
             if (window.IsInspectorPresent)
-                window.ClearInspector(); // NOTE: Safety net – the window must be empty for the next shift.
+                window.ClearInspector();
             if (window.CurrentCustomer != null)
                 window.Dismiss(CustomerLeaveReason.Dismissed);
 
-            EndShift(skipRemainingTime: true); // NOTE: Does nothing if the steps above already ended the shift.
+            EndCustomerHours(skipRemainingTime: true);
         }
-
-        // NOTE: Checked every frame against the clock's exact time, so decimal gaps are respected.
-        // The clock is frozen while a screen is open, so a due arrival waits too.
+        
         private void Update()
         {
             if (!IsRunning || _timeElapsed || !_arrivalPending)
@@ -126,35 +120,21 @@ namespace Hafaka.Shifts
                 }
                 else
                 {
-                    ScheduleNextArrival(); // NOTE: Creation failed (already logged) – try again later instead of stalling.
+                    ScheduleNextArrival();
                 }
                 return;
             }
-
-            // NOTE: Nobody left to come (night list used up): the inspector if still due, otherwise end early.
+            
             if (InspectorStillDue)
                 BringInspector();
             else
-                EndShift(skipRemainingTime: true);
+                EndCustomerHours(skipRemainingTime: true);
         }
-
-        private bool ShouldInspectorArriveNow()
-        {
-            if (!InspectorStillDue)
-                return false;
-
-            switch (_inspectorPlan)
-            {
-                case InspectorPlan.OnlyVisitor:
-                    return true;
-                case InspectorPlan.ReplaceRandomCustomer:
-                    return _inspectorPicker.ShouldReplaceNow(_arrivalCount, _source.RemainingCount, clock.CurrentMinute);
-                default:
-                    return false; // NOTE: AtEndOfShift is handled when the shift's time is up.
-            }
-        }
-
-        // NOTE: Next visitor arrives 2-4 in-game minutes from now – but never at or after closing time.
+        
+        private bool ShouldInspectorArriveNow() =>
+            InspectorStillDue && _inspectorPlan == InspectorPlan.ReplaceRandomCustomer &&
+            _inspectorPicker.ShouldReplaceNow(_arrivalCount, clock.CurrentMinute);
+        
         private void ScheduleNextArrival()
         {
             _nextArrivalMinute = clock.CurrentMinute + GameConfig.Shifts.GetRandomCustomerGap();
@@ -165,14 +145,8 @@ namespace Hafaka.Shifts
         {
             _inspectorHandled = true;
             _arrivalPending = false;
-
-            // NOTE: At night the inspector takes a customer's place – that customer never shows up.
-            if (CurrentShift.Type == ShiftType.Night && _inspectorPlan == InspectorPlan.ReplaceRandomCustomer
-                && _source.TryGetNext(out CustomerData replaced))
-                Debug.Log($"[ShiftRunner] The inspector replaced {replaced}.");
-
             window.PresentInspector();
-            inspection.Begin(); // NOTE: Must stay the last call – completion ends the shift.
+            inspection.Begin();
         }
 
         private void HandleCustomerLeft(CustomerData customer, CustomerLeaveReason reason)
@@ -182,40 +156,37 @@ namespace Hafaka.Shifts
 
             if (_timeElapsed)
             {
-                TryFinishAfterTimeElapsed();
+                TryFinishAfterClosing();
                 return;
             }
-
-            // NOTE: Night list used up and no inspector due – end now and skip the rest of the night.
+            
             if (_source.RemainingCount == 0 && !InspectorStillDue)
             {
-                EndShift(skipRemainingTime: true);
+                EndCustomerHours(skipRemainingTime: true);
                 return;
             }
 
             ScheduleNextArrival();
         }
-
-        // NOTE: The inspector cancels everyone still to come and ends the shift early.
+        
         private void HandleInspectionCompleted()
         {
             if (!IsRunning)
                 return;
             window.ClearInspector();
-            EndShift(skipRemainingTime: true);
+            EndCustomerHours(skipRemainingTime: true);
         }
-
-        private void HandleShiftTimeElapsed()
+        
+        private void HandleClockWindowElapsed()
         {
             if (!IsRunning)
                 return;
             _timeElapsed = true;
-            _arrivalPending = false; // NOTE: Nobody arrives after closing.
-            TryFinishAfterTimeElapsed();
+            _arrivalPending = false;
+            TryFinishAfterClosing();
         }
-
-        // NOTE: The current visitor finishes first, then a due inspector comes (scheduled, or backstop), then the shift ends.
-        private void TryFinishAfterTimeElapsed()
+        
+        private void TryFinishAfterClosing()
         {
             if (window.IsOccupied)
                 return;
@@ -224,24 +195,23 @@ namespace Hafaka.Shifts
                 BringInspector();
                 return;
             }
-            EndShift(skipRemainingTime: false);
+            EndCustomerHours(skipRemainingTime: false);
         }
 
-        private void EndShift(bool skipRemainingTime)
+        private void EndCustomerHours(bool skipRemainingTime)
         {
             if (!IsRunning)
                 return;
             IsRunning = false;
             _arrivalPending = false;
-
+            
             if (skipRemainingTime)
                 clock.SkipToEnd();
             else
                 clock.Stop();
-
-            // NOTE: Last call – ShiftCycleController queues the next phase for its Update.
+            
             if (GameEventsRelay.TryGet(out GameEventsRelay relay))
-                relay.OnShiftEnded.Invoke(CurrentShift);
+                relay.OnCustomerHoursEnded.Invoke(CurrentDay);
         }
     }
 }
