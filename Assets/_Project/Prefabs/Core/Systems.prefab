@@ -69,25 +69,22 @@ MonoBehaviour:
     <Strength>k__BackingField: 0.6
     <PulseSpeed>k__BackingField: 4
   clock:
-    <MinutesPerRealSecond>k__BackingField: 1
+    <MinutesPerRealSecond>k__BackingField: 3
   shifts:
-    <DayStartHour>k__BackingField: 7
-    <DayEndHour>k__BackingField: 14
-    <NightStartHour>k__BackingField: 19
-    <NightEndHour>k__BackingField: 2
-    <MinCustomerGapMinutes>k__BackingField: 2
-    <MaxCustomerGapMinutes>k__BackingField: 4
+    <OpenHour>k__BackingField: 7
+    <CloseHour>k__BackingField: 14
+    <PrepMinutes>k__BackingField: 60
+    <AfterHoursMinutes>k__BackingField: 60
+    <MinCustomerGapMinutes>k__BackingField: 8
+    <MaxCustomerGapMinutes>k__BackingField: 12
   customers:
-    <BannedCustomerShare>k__BackingField: 0.5
-    <IntentBagSize>k__BackingField: 10
-    <SnitchShareOfBanned>k__BackingField: 0.5
     <SnitchUsesOldWordChance>k__BackingField: 0.5
     <MinWantedItems>k__BackingField: 1
     <MaxWantedItems>k__BackingField: 1
   economy:
-    <StartingMoney>k__BackingField: 250
-    <RegularSaleMultiplier>k__BackingField: 1.5
-    <BannedSaleMultiplier>k__BackingField: 3
+    <StartingMoney>k__BackingField: 100
+    <RegularSaleMultiplier>k__BackingField: 1.25
+    <BannedSaleMultiplier>k__BackingField: 1.5
   inspector:
     <ScheduledDays>k__BackingField: 
     <FallbackIntervalDays>k__BackingField: 3
@@ -99,9 +96,9 @@ MonoBehaviour:
     <BackroomCapacity>k__BackingField: 20
     <CoverAnimationSeconds>k__BackingField: 0.35
   miniGame:
-    <DurationSeconds>k__BackingField: 15
-    <Level1Score>k__BackingField: 2
-    <Level2Score>k__BackingField: 4
+    <DurationSeconds>k__BackingField: 10
+    <Level1Score>k__BackingField: 3
+    <Level2Score>k__BackingField: 6
   debugOptions:
     <AutoCompleteInspection>k__BackingField: 1
     <LogFlowEvents>k__BackingField: 0
@@ -144,16 +141,19 @@ MonoBehaviour:
   <OnHourMark>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
-  <OnShiftTimeElapsed>k__BackingField:
+  <OnClockWindowElapsed>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
   <OnWorkDayStarted>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
-  <OnShiftStarted>k__BackingField:
+  <OnDayPhaseChanged>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
-  <OnShiftEnded>k__BackingField:
+  <OnCustomerHoursStarted>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnCustomerHoursEnded>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
   <OnDaySummaryReady>k__BackingField:
@@ -165,13 +165,13 @@ MonoBehaviour:
   <OnCustomerLeft>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
-  <OnCustomerSentToNight>k__BackingField:
-    m_PersistentCalls:
-      m_Calls: []
   <OnCustomerSnitched>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
   <OnCustomerInteractionRequested>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnCustomerMenuRequested>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
   <OnMiniGameStarted>k__BackingField:
