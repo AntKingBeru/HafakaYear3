@@ -1,6 +1,7 @@
 using Hafaka.Core;
 using Hafaka.Customers;
 using Hafaka.Interactions;
+using Hafaka.MiniGame;
 using Hafaka.Selling;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -9,11 +10,16 @@ namespace Hafaka.UI.Screens
 {
     public class CustomerMenuScreen : UIScreen
     {
+        private const string LockedClass = "locked";
+
         [SerializeField] private RegisterCheckout register;
         [SerializeField] private CustomerServiceDesk desk;
 
-        private Label _requestLabel;
+        private Label _nameLabel;
+        private Label _modelLabel;
         private Label _wantsLabel;
+        private Label _level1Label;
+        private Label _level2Label;
         private Label _registerLabel;
         private Label _feedbackLabel;
         private Button _sellButton;
@@ -27,8 +33,11 @@ namespace Hafaka.UI.Screens
 
         protected override void BindScreen()
         {
-            _requestLabel = Find<Label>("request-label");
+            _nameLabel = Find<Label>("name-label");
+            _modelLabel = Find<Label>("model-label");
             _wantsLabel = Find<Label>("wants-label");
+            _level1Label = Find<Label>("level1-label");
+            _level2Label = Find<Label>("level2-label");
             _registerLabel = Find<Label>("register-label");
             _feedbackLabel = Find<Label>("feedback-label");
             _sellButton = BindButton("sell-button", HandleSell);
@@ -38,19 +47,25 @@ namespace Hafaka.UI.Screens
 
         protected override void Subscribe(GameEventsRelay relay)
         {
-            relay.OnCustomerInteractionRequested.AddListener(HandleInteractionRequested);
+            relay.OnCustomerMenuRequested.AddListener(HandleMenuRequested);
             relay.OnCustomerLeft.AddListener(HandleCustomerLeft);
         }
 
         protected override void Unsubscribe(GameEventsRelay relay)
         {
-            relay.OnCustomerInteractionRequested.RemoveListener(HandleInteractionRequested);
+            relay.OnCustomerMenuRequested.RemoveListener(HandleMenuRequested);
             relay.OnCustomerLeft.RemoveListener(HandleCustomerLeft);
+        }
+        
+        protected override void OnBound()
+        {
+            base.OnBound();
+            Redraw();
         }
 
         protected override void OnClosed() => _customer = null;
 
-        private void HandleInteractionRequested(CustomerData customer)
+        private void HandleMenuRequested(CustomerData customer)
         {
             _customer = customer;
             _feedbackLabel.text = string.Empty;
@@ -95,20 +110,30 @@ namespace Hafaka.UI.Screens
             desk.SendAway();
             Close();
         }
-
+        
         private void Redraw()
         {
             if (_customer == null)
                 return;
 
-            _requestLabel.text = $"\"{_customer.RequestLine}\"";
-            _wantsLabel.text = $"Still wants: {CustomerDialogueBuilder.JoinItemNames(_customer.WantedItems)}";
+            _nameLabel.text = _customer.Name;
+            _modelLabel.text = CustomerInfoText.Model(_customer);
+            _wantsLabel.text = CustomerInfoText.StillWants(_customer);
+            ShowLevel(_level1Label, RevealTier.Level1);
+            ShowLevel(_level2Label, RevealTier.Level2);
 
             bool hasItem = register && register.HasItem;
             _registerLabel.text = hasItem
                 ? $"On the register: {UIText.ItemName(register.ItemOnRegister)}"
                 : "The register is empty - put the item on it first.";
             _sellButton.SetEnabled(hasItem);
+        }
+
+        private void ShowLevel(Label label, RevealTier level)
+        {
+            string text = CustomerInfoText.LevelText(_customer, level);
+            label.text = text ?? CustomerInfoText.LockedText;
+            label.EnableInClassList(LockedClass, text == null);
         }
     }
 }

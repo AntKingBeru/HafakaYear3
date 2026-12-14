@@ -21,6 +21,7 @@ namespace Hafaka.UI.Screens
         private GridBoardElement _board;
         private GridDragManipulator _drag;
         private int _shownSeconds = -1;
+        private bool _isClosePending;
 
         private void Awake()
         {
@@ -75,6 +76,7 @@ namespace Hafaka.UI.Screens
         
         protected override void OnClosed()
         {
+            _isClosePending = false;
             _drag?.Stop();
             if (controller && controller.State != MiniGameState.Idle)
                 controller.Cancel();
@@ -83,12 +85,19 @@ namespace Hafaka.UI.Screens
         protected override void Update()
         {
             base.Update();
+            if (_isClosePending)
+            {
+                _isClosePending = false;
+                Close();
+                return;
+            }
             if (IsOpen && IsBound)
                 UpdateTimer();
         }
 
         private void HandleStarted(CustomerData customer)
         {
+            _isClosePending = false;
             Open();
             Redraw();
         }
@@ -100,8 +109,8 @@ namespace Hafaka.UI.Screens
             _drag?.Stop();
             Redraw();
         }
-
-        private void HandleClosed(MiniGameResult result) => Close();
+        
+        private void HandleClosed(MiniGameResult result) => _isClosePending = true;
 
         private void HandleContinue() => controller.Close();
 
@@ -112,8 +121,7 @@ namespace Hafaka.UI.Screens
                 _board.Repaint();
             return grabbed;
         }
-
-        // NOTE: Solved ends the drag – the next pattern's event already redrew the board.
+        
         private bool HandleDrag(Vector2Int cell)
         {
             switch (controller.DragTo(cell))
@@ -134,7 +142,7 @@ namespace Hafaka.UI.Screens
                 return;
             bool showingResults = controller.State == MiniGameState.ShowingResults;
             
-            _titleLabel.text = controller.Customer != null ? $"Customer #{controller.Customer.Id}" : "Mini-game (test run)";
+            _titleLabel.text = controller.Customer != null ? $"Reading {controller.Customer.Name}" : "Mini-game (test run)";
             SetShown(_playArea, !showingResults);
             SetShown(_resultsArea, showingResults);
             _board.SetState(controller.CurrentPattern, controller.Path);
@@ -144,7 +152,6 @@ namespace Hafaka.UI.Screens
 
             if (!showingResults)
                 return;
-            
             MiniGameResult result = controller.LastResult;
             _resultLabel.text = $"Time's up! Patterns solved: {result.Score}";
             _tierLabel.text = DescribeTier(result.Tier);
@@ -154,17 +161,16 @@ namespace Hafaka.UI.Screens
         {
             if (!controller || controller.State != MiniGameState.Playing)
                 return;
-            
             int seconds = Mathf.CeilToInt(controller.TimeRemaining);
             if (seconds == _shownSeconds)
                 return;
             _shownSeconds = seconds;
             _timerLabel.text = $"Time: {seconds}";
         }
-        
+
         private static string DescribeTier(RevealTier tier) => tier switch
         {
-            RevealTier.Level2 => "Unlocked: level 2 info",
+            RevealTier.Level2 => "Unlocked: level 1 and level 2 info",
             RevealTier.Level1 => "Unlocked: level 1 info",
             _ => "Unlocked: nothing extra"
         };

@@ -1,4 +1,3 @@
-// "Hafaka > Data Studio": one window where designers create and edit items, customer behaviors and code words.
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.UIElements;
@@ -9,17 +8,28 @@ namespace Hafaka.EditorTools
 {
     public class DataStudioWindow : EditorWindow
     {
+        private const int ItemsPage = 0;
+        private const int CustomersPage = 1;
+
         private readonly List<ToolbarToggle> _tabs = new();
         private readonly List<VisualElement> _pages = new();
+        private int _startPage;
 
         [MenuItem("Hafaka/Data Studio")]
-        public static void Open()
+        public static void Open() => OpenAt(ItemsPage);
+
+        [MenuItem("Hafaka/Customer Studio")]
+        public static void OpenCustomerStudio() => OpenAt(CustomersPage);
+        
+        private static void OpenAt(int page)
         {
             var window = GetWindow<DataStudioWindow>("Data Studio");
-            window.minSize = new Vector2(720, 420);
+            window.minSize = new Vector2(760, 460);
+            window._startPage = page;
+            if (window._pages.Count > 0)
+                window.SelectPage(page);
         }
-
-        // NOTE: Builds the tab bar and one page per data type; only the selected page is shown.
+        
         public void CreateGUI()
         {
             _tabs.Clear();
@@ -38,11 +48,11 @@ namespace Hafaka.EditorTools
 
             AddPage(tabBar, pageArea, "Items",
                 new DataAssetBrowser(DataCollectionRegistry.Items, new ItemRowPresenter()));
-            AddPage(tabBar, pageArea, "Customer Behaviours",
-                new DataAssetBrowser(DataCollectionRegistry.Behaviours, new BehaviourRowPresenter()));
+            AddPage(tabBar, pageArea, "Customers",
+                new DataAssetBrowser(DataCollectionRegistry.Customers, new CustomerRowPresenter()));
             AddPage(tabBar, pageArea, "Code Words", new CodeWordsPanel());
 
-            SelectPage(0);
+            SelectPage(Mathf.Clamp(_startPage, 0, _pages.Count - 1));
         }
 
         private void AddPage(Toolbar tabBar, VisualElement pageArea, string pageTitle, VisualElement page)
@@ -56,8 +66,7 @@ namespace Hafaka.EditorTools
             _tabs.Add(tab);
             _pages.Add(page);
         }
-
-        // NOTE: Tabs act like radio buttons – clicking the active tab keeps it selected.
+        
         private void SelectPage(int selected)
         {
             for (var i = 0; i < _pages.Count; i++)

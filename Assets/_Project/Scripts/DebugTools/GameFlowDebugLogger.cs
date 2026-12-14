@@ -72,13 +72,10 @@ namespace Hafaka.DebugTools
         private void LogCodeWord(string word) => Log($"New code word: \"{word}\"");
         private void LogInspectorArrived() => Log(">>> INSPECTOR at the window.");
         private void LogInspectionCompleted() => Log(">>> Inspection complete – customer hours end.");
-
-        private void LogCustomerArrived(CustomerData c)
-        {
-            string behaviour = c.Behaviour ? c.Behaviour.DisplayName : "default";
-            Log($"{c} [{behaviour}] wants {CustomerDialogueBuilder.JoinItemNames(c.WantedItems)}. " +
-                $"Word: {c.SpokenCodeWord ?? "-"}. Says: \"{c.RequestLine}\"");
-        }
+        
+        private void LogCustomerArrived(CustomerData c) =>
+            Log($"{c} – model {(string.IsNullOrEmpty(c.Model) ? "-" : c.Model)}, wants {ItemNames.Join(c.WantedItems)}. " +
+                $"Word: {c.SpokenCodeWord ?? "-"}.");
 
         private void LogCustomerLeft(CustomerData c, CustomerLeaveReason reason) => Log($"{c} left ({reason}).");
 

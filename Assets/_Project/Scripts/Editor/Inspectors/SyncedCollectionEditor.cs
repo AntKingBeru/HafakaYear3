@@ -1,4 +1,3 @@
-// Read-only inspector for autofilled collections (Template Method): explains where the list comes from + "Sync now".
 using Hafaka.Customers;
 using Hafaka.Items;
 using UnityEditor;
@@ -9,7 +8,6 @@ namespace Hafaka.EditorTools
 {
     public abstract class SyncedCollectionEditor : Editor
     {
-        // NOTE: Each subclass says which collection it shows.
         protected abstract DataCollectionDefinition Definition { get; }
 
         public override VisualElement CreateInspectorGUI()
@@ -17,7 +15,7 @@ namespace Hafaka.EditorTools
             var root = new VisualElement();
             root.Add(new HelpBox(
                 $"Filled automatically with every {Definition.SingularName} in {Definition.AssetFolder} (including subfolders). " +
-                "Create, delete or move assets there – or use Hafaka → Data Studio – and this list updates itself.",
+                "Create, delete or move assets there – or use the Hafaka studios – and this list updates itself.",
                 HelpBoxMessageType.Info));
 
             var list = new PropertyField(serializedObject.FindProperty(Definition.CollectionListProperty));
@@ -35,9 +33,9 @@ namespace Hafaka.EditorTools
         protected override DataCollectionDefinition Definition => DataCollectionRegistry.Items;
     }
 
-    [CustomEditor(typeof(CustomerBehaviourLibrary))]
-    public class CustomerBehaviourLibraryEditor : SyncedCollectionEditor
+    [CustomEditor(typeof(CustomerRoster))]
+    public class CustomerRosterEditor : SyncedCollectionEditor
     {
-        protected override DataCollectionDefinition Definition => DataCollectionRegistry.Behaviours;
+        protected override DataCollectionDefinition Definition => DataCollectionRegistry.Customers;
     }
 }

@@ -7,21 +7,18 @@ namespace Hafaka.Customers
     public class CustomerSourceProvider : MonoBehaviour
     {
         [SerializeField] private ItemCatalog catalog;
-        [Tooltip("The auto-filled library in Assets/_Project/Data/Customers.")]
-        [SerializeField] private CustomerBehaviourLibrary behaviourLibrary;
+        [Tooltip("The auto-filled roster in Assets/_Project/Data/Customers.")]
+        [SerializeField] private CustomerRoster roster;
         [SerializeField] private CodeWordLedger codeWords;
         
         public ICustomerSource DaySource { get; private set; }
 
         private void Awake()
         {
-            if (!catalog || !codeWords)
-                Debug.LogError("[CustomerSourceProvider] Catalog and CodeWordLedger must be assigned.", this);
-            if (!behaviourLibrary)
-                Debug.LogWarning("[CustomerSourceProvider] No behaviour library – customers will use default lines.", this);
+            if (!catalog || !roster || !codeWords)
+                Debug.LogError("[CustomerSourceProvider] Catalog, Roster and CodeWordLedger must be assigned.", this);
 
-            var behaviours = behaviourLibrary ? behaviourLibrary.Behaviours : null;
-            DaySource = new DayCustomerSource(new CustomerFactory(catalog, behaviours, codeWords));
+            DaySource = new DayCustomerSource(new CustomerFactory(catalog, roster ? roster.Profiles : null, codeWords));
         }
     }
 }

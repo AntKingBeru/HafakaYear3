@@ -55,6 +55,7 @@ namespace Hafaka.Core
         [field: SerializeField] public UnityEvent<CustomerData, CustomerLeaveReason> OnCustomerLeft { get; private set; } = new();
         [field: SerializeField] public UnityEvent<CustomerData> OnCustomerSnitched { get; private set; } = new();
         [field: SerializeField] public UnityEvent<CustomerData> OnCustomerInteractionRequested { get; private set; } = new();
+        [field: SerializeField] public UnityEvent<CustomerData> OnCustomerMenuRequested { get; private set; } = new();
         #endregion
 
         #region Mini-Game

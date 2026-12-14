@@ -36,3 +36,8 @@
 .board-host { align-self: center; width: 480px; height: 480px; margin: 12px 0; }
 .grid-board { flex-grow: 1; }
 .panel .hint { font-size: 16px; color: rgb(190, 190, 190); -unity-text-align: middle-center; }
+
+/* ---------- Customer info ---------- */
+.info-block { margin: 6px 0; padding: 6px 10px; background-color: rgba(0, 0, 0, 0.25); border-radius: 4px; }
+.panel .info-block__title { font-size: 14px; color: rgb(170, 170, 180); -unity-font-style: bold; margin-bottom: 2px; }
+.panel .locked { color: rgb(130, 130, 140); -unity-font-style: italic; }

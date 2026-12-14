@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 916519ee1d1c32d4aa55059cb7c16405, type: 3}
+  m_Name: Customer_Viking-178
+  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Customers.CustomerProfile
+  displayName: Viking-178
+  model: VacuumCleaner
+  status: 0
+  level1Text: Employed as an office cleaning robot at a construction company.
+  level2Text: Sole breadwinner in the family.
+  wantedItems:
+  - {fileID: 11400000, guid: 75c372d96ade9334db1b54fd27479371, type: 2}

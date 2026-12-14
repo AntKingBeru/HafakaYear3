@@ -13,7 +13,5 @@ MonoBehaviour:
   m_Name: ItemCatalog
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Items.ItemCatalog
   items:
+  - {fileID: 11400000, guid: 75c372d96ade9334db1b54fd27479371, type: 2}
   - {fileID: 11400000, guid: 9f9e2db4802d65b46b6a6fe9ef17e952, type: 2}
-  - {fileID: 11400000, guid: ccf6f6d6c7d53cf499a510514673a8e3, type: 2}
-  - {fileID: 11400000, guid: 70e2f233178a45c4e9862e1da7347787, type: 2}
-  - {fileID: 11400000, guid: 73ccd6cad41b361438459c6211c4bbcb, type: 2}

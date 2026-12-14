@@ -1,4 +1,3 @@
-// Designer-friendly item inspector: big name header (red + BANNED badge when banned), live sale price and setup warnings.
 using Hafaka.Core;
 using Hafaka.Items;
 using UnityEditor;
@@ -38,13 +37,13 @@ namespace Hafaka.EditorTools
             root.Add(Field("isBanned", "Banned Item", "Banned items sell for more, but customers who see them may snitch."));
             _saleValue = DataStudioStyles.Note(string.Empty, DataStudioStyles.Muted);
             root.Add(_saleValue);
-            root.Add(Field("prefab", "3D Object (Prefab)", "The object spawned in the kiosk. It needs a PickupItem component."));
+            
+            root.Add(new ItemModelSection(serializedObject));
 
             _warnings = new VisualElement();
             root.Add(_warnings);
             root.Add(new Button(RenameFileToMatch) { text = "Rename file to match name" });
-
-            // NOTE: Re-draws the header, price and warnings on every change, so designers see results immediately.
+            
             root.TrackSerializedObjectValue(serializedObject, _ => Refresh());
             Refresh();
             return root;
@@ -76,7 +75,7 @@ namespace Hafaka.EditorTools
             if (cost <= 0)
                 AddWarning("Cost is 0 – the item is free and sells for nothing.");
             if (!hasPrefab)
-                AddWarning("No 3D object yet – it can't be delivered to the kiosk until one is set.");
+                AddWarning("No 3D object yet – it can't be delivered to the kiosk until one is built (3D Object → Build).");
         }
 
         private void AddWarning(string text) =>

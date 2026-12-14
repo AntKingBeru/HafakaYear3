@@ -196,20 +196,14 @@ namespace Hafaka.Core
         [Serializable]
         public class CustomerConfig
         {
-            [field: SerializeField, Range(0f, 1f), Tooltip("Share of customers who want banned items (0.5 = two equal groups).")]
-            public float BannedCustomerShare { get; private set; } = 0.5f;
-
-            [field: SerializeField, Min(2), Tooltip("Customers are dealt from a shuffled bag this size, so the split is exact per bag.")]
-            public int IntentBagSize { get; private set; } = 10;
-
-            [field: SerializeField, Range(0f, 1f), Tooltip("Of the banned-item customers, the share that are snitches.")]
-            public float SnitchShareOfBanned { get; private set; } = 0.5f;
-
-            [field: SerializeField, Range(0f, 1f), Tooltip("Chance a snitch uses an OLD code word (otherwise they use none).")]
+            [field: SerializeField, Range(0f, 1f), Tooltip("Chance a Snitch customer says an OLD code word (otherwise none).")]
             public float SnitchUsesOldWordChance { get; private set; } = 0.5f;
 
-            [field: SerializeField, Range(1, 5)] public int MinWantedItems { get; private set; } = 1;
-            [field: SerializeField, Range(1, 5)] public int MaxWantedItems { get; private set; } = 1;
+            [field: SerializeField, Range(1, 5), Tooltip("Customers without their own wanted items: fewest random items they ask for.")]
+            public int MinWantedItems { get; private set; } = 1;
+
+            [field: SerializeField, Range(1, 5), Tooltip("Customers without their own wanted items: most random items they ask for.")]
+            public int MaxWantedItems { get; private set; } = 1;
         }
         
         [Serializable]
