@@ -18,7 +18,7 @@ MonoBehaviour:
   modelSource:
     kind: 0
     primitive: 1
-    model: {fileID: 0}
+    model: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
     materialOverride: {fileID: 0}
     size: 0.25
     rotation: {x: 0, y: 0, z: 0}
