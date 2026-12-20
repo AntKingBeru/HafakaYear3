@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Viking-178
   model: VacuumCleaner
   status: 0
+  generalLine: '*Bap-Beep*'
   level1Text: Employed as an office cleaning robot at a construction company.
   level2Text: Sole breadwinner in the family.
   wantedItems:

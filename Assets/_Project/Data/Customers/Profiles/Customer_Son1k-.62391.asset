@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: Son1k-.62391
   model: DeliveryDrone
   status: 2
+  generalLine: '*Beep-Boop*'
   level1Text: Available model information is invalid.
   level2Text: 'Charging location: Internal police warehouse.'
   wantedItems:

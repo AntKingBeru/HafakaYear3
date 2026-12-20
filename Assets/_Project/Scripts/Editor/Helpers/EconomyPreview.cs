@@ -8,10 +8,10 @@ namespace Hafaka.EditorTools
 {
     public static class EconomyPreview
     {
-        private static readonly GameConfig.EconomyConfig Defaults = new();
+        private static readonly EconomyConfig Defaults = new();
 
         // NOTE: GameConfig.Economy only works in Play Mode, so this reads the scene object's saved values instead.
-        public static GameConfig.EconomyConfig Get(out bool fromScene)
+        public static EconomyConfig Get(out bool fromScene)
         {
             GameConfig config = Object.FindAnyObjectByType<GameConfig>();
             if (config)
@@ -19,7 +19,7 @@ namespace Hafaka.EditorTools
                 try
                 {
                     using var serialized = new SerializedObject(config);
-                    if (serialized.FindProperty("economy")?.boxedValue is GameConfig.EconomyConfig economy)
+                    if (serialized.FindProperty("economy")?.boxedValue is EconomyConfig economy)
                     {
                         fromScene = true;
                         return economy;

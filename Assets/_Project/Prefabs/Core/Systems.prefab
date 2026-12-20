@@ -48,17 +48,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e5a25ee7f5975b84fb91483e2012f9d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Core.GameConfig
-  movement:
-    <MoveSpeed>k__BackingField: 4
-    <Gravity>k__BackingField: -20
-    <GroundedStickVelocity>k__BackingField: -2
   look:
     <Sensitivity>k__BackingField: 0.1
     <InvertY>k__BackingField: 0
     <MinPitch>k__BackingField: -85
     <MaxPitch>k__BackingField: 85
   interaction:
-    <Range>k__BackingField: 2.5
+    <Range>k__BackingField: 2.75
     <InteractionMask>k__BackingField:
       serializedVersion: 2
       m_Bits: 64
@@ -85,10 +81,20 @@ MonoBehaviour:
     <StartingMoney>k__BackingField: 100
     <RegularSaleMultiplier>k__BackingField: 1.25
     <BannedSaleMultiplier>k__BackingField: 1.5
-  inspector:
-    <ScheduledDays>k__BackingField: 
-    <FallbackIntervalDays>k__BackingField: 3
-    <EarliestDayShiftSlot>k__BackingField: 2
+  reviews:
+    <PatienceSeconds>k__BackingField: 60
+    <FastServiceSeconds>k__BackingField: 20
+    <DeliveredPoints>k__BackingField: -15
+    <NotDeliveredPoints>k__BackingField: 15
+    <FastServicePoints>k__BackingField: -5
+    <SlowServicePoints>k__BackingField: 5
+    <TimeoutPoints>k__BackingField: 10
+    <HackFailPoints>k__BackingField: 5
+    <SnitchServicePoints>k__BackingField: 5
+  suspicion:
+    <MaxPoints>k__BackingField: 100
+    <StartPoints>k__BackingField: 50
+    <SectionPoints>k__BackingField: 20
   storage:
     <FakeWallCapacity>k__BackingField: 3
     <TrapdoorCapacity>k__BackingField: 2
@@ -96,11 +102,10 @@ MonoBehaviour:
     <BackroomCapacity>k__BackingField: 20
     <CoverAnimationSeconds>k__BackingField: 0.35
   miniGame:
-    <DurationSeconds>k__BackingField: 10
-    <Level1Score>k__BackingField: 3
-    <Level2Score>k__BackingField: 6
+    <DurationSeconds>k__BackingField: 8
+    <Level1Patterns>k__BackingField: 3
+    <Level2Patterns>k__BackingField: 5
   debugOptions:
-    <AutoCompleteInspection>k__BackingField: 1
     <LogFlowEvents>k__BackingField: 0
 --- !u!114 &4035111854511783058
 MonoBehaviour:
@@ -118,6 +123,9 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   <OnScreenStateChanged>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnGameOver>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
   <OnInteractionTargetChanged>k__BackingField:
@@ -165,13 +173,7 @@ MonoBehaviour:
   <OnCustomerLeft>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
-  <OnCustomerSnitched>k__BackingField:
-    m_PersistentCalls:
-      m_Calls: []
   <OnCustomerInteractionRequested>k__BackingField:
-    m_PersistentCalls:
-      m_Calls: []
-  <OnCustomerMenuRequested>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
   <OnMiniGameStarted>k__BackingField:
@@ -180,13 +182,22 @@ MonoBehaviour:
   <OnMiniGamePatternLoaded>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
-  <OnMiniGameTimeUp>k__BackingField:
+  <OnMiniGameLevelPassed>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnMiniGameFailed>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
   <OnMiniGameClosed>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
   <OnMiniGameCancelled>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnReviewReceived>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnSuspicionChanged>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
   <OnMoneyChanged>k__BackingField:
@@ -208,12 +219,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   <OnSupplierVisitFinished>k__BackingField:
-    m_PersistentCalls:
-      m_Calls: []
-  <OnInspectorArrived>k__BackingField:
-    m_PersistentCalls:
-      m_Calls: []
-  <OnInspectionCompleted>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
 --- !u!114 &8768154543534639825

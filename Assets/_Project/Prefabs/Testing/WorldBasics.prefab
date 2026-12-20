@@ -13,8 +13,6 @@ GameObject:
   - component: {fileID: 878292981225609547}
   - component: {fileID: 1176647868693222364}
   - component: {fileID: 1262824546262288065}
-  - component: {fileID: 6856128148073518322}
-  - component: {fileID: 1368823163208804474}
   - component: {fileID: 5969235687372697495}
   - component: {fileID: 6643306884460382061}
   - component: {fileID: 2226216074876774247}
@@ -23,7 +21,10 @@ GameObject:
   - component: {fileID: 5644513385871705321}
   - component: {fileID: 1101751535307564328}
   - component: {fileID: 3803343170275095735}
-  - component: {fileID: 8671769224065211680}
+  - component: {fileID: 701298789370337449}
+  - component: {fileID: 5638782015603242726}
+  - component: {fileID: 8909349646393102825}
+  - component: {fileID: 8960156775411467574}
   m_Layer: 0
   m_Name: GameFlow
   m_TagString: Untagged
@@ -73,7 +74,6 @@ MonoBehaviour:
   clock: {fileID: 673133413746501497}
   runner: {fileID: 1176647868693222364}
   supplier: {fileID: 1262824546262288065}
-  inspectors: {fileID: 6856128148073518322}
   customerSources: {fileID: 5969235687372697495}
   ledger: {fileID: 4436493219120463769}
 --- !u!114 &1176647868693222364
@@ -90,7 +90,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Shifts.ShiftRunner
   clock: {fileID: 673133413746501497}
   window: {fileID: 2359408619859645865}
-  inspection: {fileID: 1368823163208804474}
 --- !u!114 &1262824546262288065
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -106,30 +105,6 @@ MonoBehaviour:
   codeWords: {fileID: 6643306884460382061}
   wallet: {fileID: 7727191149804223754}
   deliveryZone: {fileID: 0}
---- !u!114 &6856128148073518322
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 161171527245697535}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 17405fac69eb54a4fafe09e91e8af5a5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Inspection.InspectorScheduler
---- !u!114 &1368823163208804474
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 161171527245697535}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 28d1fa25506d74945a8ccd92943ce6f3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Inspection.InspectionController
 --- !u!114 &5969235687372697495
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -226,11 +201,11 @@ MonoBehaviour:
   window: {fileID: 2359408619859645865}
   desk: {fileID: 2226216074876774247}
   register: {fileID: 0}
-  inspection: {fileID: 1368823163208804474}
   cycle: {fileID: 878292981225609547}
   runner: {fileID: 1176647868693222364}
   clock: {fileID: 673133413746501497}
   codeWords: {fileID: 6643306884460382061}
+  meter: {fileID: 8960156775411467574}
 --- !u!114 &3803343170275095735
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -244,7 +219,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.MiniGame.MiniGameController
   library: {fileID: 11400000, guid: 9f3af8eec3f1fa744bd1cc5c908c48ec, type: 2}
---- !u!114 &8671769224065211680
+--- !u!114 &701298789370337449
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -253,11 +228,48 @@ MonoBehaviour:
   m_GameObject: {fileID: 161171527245697535}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ac3dff4f2340dc4c8deb9efb47f9b61, type: 3}
+  m_Script: {fileID: 11500000, guid: a0a81db3b6f89374999f146e27394ad4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Customers.CustomerTalkRouter
+  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Customers.CustomerHacking
   miniGame: {fileID: 3803343170275095735}
   window: {fileID: 2359408619859645865}
+--- !u!114 &5638782015603242726
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 161171527245697535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 991904b0cac20304285bd732a3ab33cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Customers.CustomerPatienceTimer
+  window: {fileID: 2359408619859645865}
+--- !u!114 &8909349646393102825
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 161171527245697535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52fd744f311b0a8448a11c5b0e21a1b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Reviews.CustomerReviewer
+--- !u!114 &8960156775411467574
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 161171527245697535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86dce0c98588a1344a2baf6a62edb292, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Reviews.SuspicionMeter
 --- !u!1 &1333260615918647635
 GameObject:
   m_ObjectHideFlags: 0
@@ -401,7 +413,6 @@ GameObject:
   - component: {fileID: 635059020119886855}
   - component: {fileID: 2359408619859645865}
   - component: {fileID: 1375161944868204433}
-  - component: {fileID: 7038021091789573210}
   m_Layer: 0
   m_Name: KioskWindow
   m_TagString: Untagged
@@ -418,7 +429,7 @@ Transform:
   m_GameObject: {fileID: 8698206580781193855}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -5}
+  m_LocalPosition: {x: 3.5, y: 0, z: -5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -452,17 +463,3 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Customers.CustomerAvatarPresenter
   standPoint: {fileID: 7171874408203799424}
   customerPrefab: {fileID: 8439174510800196201, guid: ea0bac244e16441458c5890b5989e07a, type: 3}
-  inspectorPrefab: {fileID: 6463142916028013398, guid: b105c0b76c67be8488e0e09f82bf210c, type: 3}
---- !u!114 &7038021091789573210
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8698206580781193855}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ed9f34369e5fed94697fc131b67020e8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Customers.CustomerSightSensor
-  window: {fileID: 2359408619859645865}

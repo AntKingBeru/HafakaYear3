@@ -57,7 +57,7 @@ namespace Hafaka.Customers
                 banned = !banned;
             }
 
-            GameConfig.CustomerConfig config = GameConfig.Customers;
+            CustomerConfig config = GameConfig.Customers;
             int min = Mathf.Min(config.MinWantedItems, config.MaxWantedItems);
             int max = Mathf.Max(config.MinWantedItems, config.MaxWantedItems);
             _catalog.PickRandom(banned, Random.Range(min, max + 1), _itemBuffer);

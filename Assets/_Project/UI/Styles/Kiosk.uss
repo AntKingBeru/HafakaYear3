@@ -41,3 +41,13 @@
 .info-block { margin: 6px 0; padding: 6px 10px; background-color: rgba(0, 0, 0, 0.25); border-radius: 4px; }
 .panel .info-block__title { font-size: 14px; color: rgb(170, 170, 180); -unity-font-style: bold; margin-bottom: 2px; }
 .panel .locked { color: rgb(130, 130, 140); -unity-font-style: italic; }
+
+/* ---------- Suspicion meter (HUD) ---------- */
+.suspicion { position: absolute; right: 16px; top: 16px; padding: 8px 12px; background-color: rgba(0, 0, 0, 0.5); border-radius: 4px; }
+.suspicion-track { position: relative; width: 320px; height: 20px; margin-top: 4px; overflow: hidden; background-color: rgba(255, 255, 255, 0.15); border-width: 1px; border-color: rgb(200, 200, 200); }
+.suspicion-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background-color: rgb(230, 170, 40); }
+.suspicion-fill--danger { background-color: rgb(230, 60, 60); }
+.suspicion-divider { position: absolute; top: 0; bottom: 0; width: 2px; translate: -1px 0; background-color: rgb(20, 20, 24); }
+
+/* ---------- Hacking results ---------- */
+.panel .result-ok { font-size: 22px; color: rgb(120, 220, 120); }

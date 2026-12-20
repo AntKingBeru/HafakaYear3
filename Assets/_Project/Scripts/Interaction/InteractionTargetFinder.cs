@@ -38,7 +38,7 @@ namespace Hafaka.Interactions
             if (!rayOrigin)
                 return null;
 
-            GameConfig.InteractionConfig config = GameConfig.Interaction;
+            InteractionConfig config = GameConfig.Interaction;
             int hitCount = Physics.RaycastNonAlloc(rayOrigin.position, rayOrigin.forward, _hits,
                 config.Range, config.InteractionMask, QueryTriggerInteraction.Collide);
 

@@ -1,8 +1,9 @@
+// Drives the work-day loop (State pattern): Supplier -> Prep -> Customer hours -> After hours -> Summary -> next day.
+// Day 1 waits until the UI is ready (StartupGate).
 using Hafaka.Core;
-using Hafaka.Customers;
 using Hafaka.Economy;
-using Hafaka.Inspection;
 using Hafaka.Supplier;
+using Hafaka.Customers;
 using Hafaka.TimeSystem;
 using UnityEngine;
 
@@ -14,19 +15,21 @@ namespace Hafaka.Shifts
         [SerializeField] private GameClock clock;
         [SerializeField] private ShiftRunner runner;
         [SerializeField] private SupplierService supplier;
-        [SerializeField] private InspectorScheduler inspectors;
         [SerializeField] private CustomerSourceProvider customerSources;
         [SerializeField] private WorkDayLedger ledger;
 
         public int Day { get; private set; }
         public DayPhase Phase { get; private set; } = DayPhase.None;
-        
+
+        // NOTE: Transitions are queued and applied in Update – never inside an event callback (no re-entrant states).
         private DayPhase _queuedPhase = DayPhase.None;
+        private bool _isStarted; // NOTE: False until the UI is ready (or the timeout passed) – day 1 waits for it.
+        private float _startupDeadline = -1f; // NOTE: Real time (realtimeSinceStartup) to give up waiting. -1 = not set yet.
 
         private void Awake()
         {
-            if (!clock || !runner || !supplier || !inspectors || !customerSources || !ledger)
-                Debug.LogError("[ShiftCycleController] Clock, Runner, Supplier, Inspectors, Customer Sources and Ledger must be assigned.", this);
+            if (!clock || !runner || !supplier || !customerSources || !ledger)
+                Debug.LogError("[ShiftCycleController] Clock, Runner, Supplier, Customer Sources and Ledger must be assigned.", this);
         }
 
         private void OnEnable()
@@ -46,13 +49,17 @@ namespace Hafaka.Shifts
             relay.OnClockWindowElapsed.RemoveListener(HandleClockWindowElapsed);
             relay.OnCustomerHoursEnded.RemoveListener(HandleCustomerHoursEnded);
         }
-        
+
+        // NOTE: The game opens with the supplier on day 1 (first code word and starting stock) – once the UI is ready.
         private void Start() => _queuedPhase = DayPhase.Supplier;
 
         private void Update()
         {
             if (_queuedPhase == DayPhase.None)
                 return;
+            if (!_isStarted && !TryFinishStartup())
+                return;
+
             DayPhase next = _queuedPhase;
             _queuedPhase = DayPhase.None;
             EnterPhase(next);
@@ -65,6 +72,25 @@ namespace Hafaka.Shifts
                 _queuedPhase = DayPhase.Supplier;
         }
 
+        // NOTE: After a scene load the UI panels attach a frame or more late; starting before that would make the supplier
+        // screen, clock and code word miss their one-shot events. The deadline is set on the first waiting frame, so the
+        // load stutter itself can't trip it.
+        private bool TryFinishStartup()
+        {
+            if (!StartupGate.IsOpen)
+            {
+                if (_startupDeadline < 0f)
+                    _startupDeadline = Time.realtimeSinceStartup + GameConfig.DebugOptions.StartupTimeoutSeconds;
+                if (Time.realtimeSinceStartup < _startupDeadline)
+                    return false;
+
+                Debug.LogWarning($"[ShiftCycleController] Starting day 1 without these UI views – they never loaded: " +
+                                 $"{StartupGate.DescribeBlockers()}", this);
+            }
+            _isStarted = true;
+            return true;
+        }
+
         private void EnterPhase(DayPhase phase)
         {
             Phase = phase;
@@ -74,7 +100,7 @@ namespace Hafaka.Shifts
             {
                 Day++;
                 if (relay)
-                    relay.OnWorkDayStarted.Invoke(Day);
+                    relay.OnWorkDayStarted.Invoke(Day); // NOTE: Resets the ledger before any purchase.
             }
             if (relay)
                 relay.OnDayPhaseChanged.Invoke(Day, phase);
@@ -90,7 +116,7 @@ namespace Hafaka.Shifts
                     clock.StartWindow(Day, window.x, window.y);
                     break;
                 case DayPhase.CustomerHours:
-                    runner.Begin(Day, customerSources.DaySource, inspectors.GetPlan(Day));
+                    runner.Begin(Day, customerSources.DaySource);
                     break;
                 case DayPhase.Summary:
                     if (relay)
@@ -104,15 +130,14 @@ namespace Hafaka.Shifts
             if (Phase == DayPhase.Supplier)
                 _queuedPhase = DayPhase.Prep;
         }
-        
+
+        // NOTE: Only the quiet phases end here – the end of customer hours belongs to the runner (it waits for the customer).
         private void HandleClockWindowElapsed()
         {
-            _queuedPhase = Phase switch
-            {
-                DayPhase.Prep => DayPhase.CustomerHours,
-                DayPhase.AfterHours => DayPhase.Summary,
-                _ => _queuedPhase
-            };
+            if (Phase == DayPhase.Prep)
+                _queuedPhase = DayPhase.CustomerHours;
+            else if (Phase == DayPhase.AfterHours)
+                _queuedPhase = DayPhase.Summary;
         }
 
         private void HandleCustomerHoursEnded(int day)

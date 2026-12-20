@@ -1,4 +1,4 @@
-// The kiosk window: holds the single visitor being served (customer or inspector) and announces arrivals/departures.
+// The kiosk window: holds the single customer being served and announces arrivals and departures.
 using Hafaka.Core;
 using UnityEngine;
 
@@ -7,8 +7,8 @@ namespace Hafaka.Customers
     public class CustomerWindow : MonoBehaviour
     {
         public CustomerData CurrentCustomer { get; private set; }
-        public bool IsInspectorPresent { get; private set; }
-        public bool IsOccupied => CurrentCustomer != null || IsInspectorPresent;
+        // NOTE: Only one customer at a time (rule 8).
+        public bool IsOccupied => CurrentCustomer != null;
 
         public void Present(CustomerData customer)
         {
@@ -22,7 +22,8 @@ namespace Hafaka.Customers
                 relay.OnCustomerArrived.Invoke(customer);
         }
 
-        // NOTE: Clears the window BEFORE raising the event, so listeners already see it as free.
+        // NOTE: THE way a customer leaves. Clears the window BEFORE raising the event, so listeners already see it as free
+        // and a second Dismiss in the same frame does nothing (one review per customer).
         public void Dismiss(CustomerLeaveReason reason)
         {
             if (CurrentCustomer == null)
@@ -31,18 +32,6 @@ namespace Hafaka.Customers
             CurrentCustomer = null;
             if (GameEventsRelay.TryGet(out GameEventsRelay relay))
                 relay.OnCustomerLeft.Invoke(leaving, reason);
-        }
-
-        // NOTE: Arrival/completion events are raised by InspectionController.
-        public void PresentInspector() => IsInspectorPresent = true;
-        public void ClearInspector() => IsInspectorPresent = false;
-        
-        public void ReportBannedItemVisible()
-        {
-            if (CurrentCustomer == null || !CurrentCustomer.TryRegisterBannedSighting())
-                return;
-            if (GameEventsRelay.TryGet(out GameEventsRelay relay))
-                relay.OnCustomerSnitched.Invoke(CurrentCustomer);
         }
     }
 }

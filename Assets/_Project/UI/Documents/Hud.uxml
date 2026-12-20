@@ -6,6 +6,12 @@
             <ui:Label name="money-label" text="Money: -" picking-mode="Ignore" />
             <ui:Label name="codeword-label" text="Code word: -" picking-mode="Ignore" />
         </ui:VisualElement>
+        <ui:VisualElement name="suspicion" class="suspicion" picking-mode="Ignore">
+            <ui:Label text="Suspicion" picking-mode="Ignore" />
+            <ui:VisualElement name="suspicion-track" class="suspicion-track" picking-mode="Ignore">
+                <ui:VisualElement name="suspicion-fill" class="suspicion-fill" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore" />
         <ui:VisualElement name="prompt" class="prompt" picking-mode="Ignore">
             <ui:Label name="prompt-title" class="prompt-title" picking-mode="Ignore" />

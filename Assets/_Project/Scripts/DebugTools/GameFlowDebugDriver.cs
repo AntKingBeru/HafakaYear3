@@ -1,10 +1,13 @@
+// Right-click (⋮) menu on this component: testing shortcuts and cheats for the game flow in Play Mode.
+using Hafaka.Core;
+using Hafaka.Items;
+using Hafaka.Shifts;
+using Hafaka.Reviews;
+using Hafaka.Selling;
+using Hafaka.MiniGame;
+using Hafaka.Supplier;
 using Hafaka.CodeWords;
 using Hafaka.Customers;
-using Hafaka.Inspection;
-using Hafaka.Items;
-using Hafaka.Selling;
-using Hafaka.Shifts;
-using Hafaka.Supplier;
 using Hafaka.TimeSystem;
 using UnityEngine;
 
@@ -17,11 +20,11 @@ namespace Hafaka.DebugTools
         [SerializeField] private CustomerWindow window;
         [SerializeField] private CustomerServiceDesk desk;
         [SerializeField] private RegisterCheckout register;
-        [SerializeField] private InspectionController inspection;
         [SerializeField] private ShiftCycleController cycle;
         [SerializeField] private ShiftRunner runner;
         [SerializeField] private GameClock clock;
         [SerializeField] private CodeWordLedger codeWords;
+        [SerializeField] private SuspicionMeter meter;
 
         [ContextMenu("1 Supplier - Order one of each item")]
         private void OrderOneOfEach()
@@ -56,13 +59,19 @@ namespace Hafaka.DebugTools
         [ContextMenu("4 Customer - Send away")]
         private void SendAway() => desk.SendAway();
 
-        [ContextMenu("5 Customer - Force a snitch check")]
-        private void ShowBannedItem() => window.ReportBannedItemVisible();
+        // NOTE: As if their patience ran out – the timeout review applies.
+        [ContextMenu("5 Customer - Run out of patience")]
+        private void RunOutOfPatience()
+        {
+            if (window.CurrentCustomer == null)
+            {
+                Debug.Log("[Debug] No customer at the window.");
+                return;
+            }
+            window.Dismiss(CustomerLeaveReason.TimedOut);
+        }
 
-        [ContextMenu("6 Inspector - Complete inspection")]
-        private void CompleteInspection() => inspection.Complete();
-
-        [ContextMenu("7 Summary - Continue to next day")]
+        [ContextMenu("6 Summary - Continue to next day")]
         private void ContinueToNextDay() => cycle.AcknowledgeSummary();
 
         [ContextMenu("Cheat - Sell first wanted item without having it")]
@@ -76,7 +85,28 @@ namespace Hafaka.DebugTools
             }
             desk.TrySell(customer.WantedItems[0]);
         }
-        
+
+        [ContextMenu("Cheat - Unlock all customer info")]
+        private void UnlockAllInfo()
+        {
+            CustomerData customer = window.CurrentCustomer;
+            if (customer == null)
+            {
+                Debug.Log("[Debug] No customer at the window.");
+                return;
+            }
+            customer.Unlock(RevealTier.Level2);
+            Debug.Log($"[Debug] {customer.Name}'s info unlocked – reopen the conversation window to see it.");
+        }
+
+        [ContextMenu("Cheat - Suspicion + one section")]
+        private void RaiseSuspicion() => meter.Add(GameConfig.Suspicion.SectionPoints);
+
+        [ContextMenu("Cheat - Suspicion - one section")]
+        private void LowerSuspicion() => meter.Add(-GameConfig.Suspicion.SectionPoints);
+
+        // NOTE: As if the clock ran out: prep -> open, after hours -> summary. In customer hours the customer at the window
+        // still finishes.
         [ContextMenu("Cheat - Fast-forward to end of phase")]
         private void FastForwardPhase()
         {
@@ -87,7 +117,8 @@ namespace Hafaka.DebugTools
             }
             clock.CompleteNow();
         }
-        
+
+        // NOTE: Ends customer hours now: the customer at the window leaves WITHOUT a review.
         [ContextMenu("Cheat - Skip to after hours")]
         private void SkipToAfterHours()
         {

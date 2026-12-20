@@ -3,8 +3,10 @@
     <ui:VisualElement name="screen" class="screen-overlay">
         <ui:VisualElement class="panel">
             <ui:Label name="name-label" class="title" />
-            <ui:Label name="model-label" />
-            <ui:Label name="wants-label" class="highlight" />
+            <ui:Label name="product-label" class="highlight" />
+            <ui:Label name="line-label" class="dialogue" />
+            <ui:Label name="register-label" />
+            <ui:Label name="feedback-label" class="feedback" />
             <ui:VisualElement class="info-block">
                 <ui:Label text="Level 1" class="info-block__title" />
                 <ui:Label name="level1-label" />
@@ -13,12 +15,11 @@
                 <ui:Label text="Level 2" class="info-block__title" />
                 <ui:Label name="level2-label" />
             </ui:VisualElement>
-            <ui:Label name="register-label" />
-            <ui:Label name="feedback-label" class="feedback" />
             <ui:VisualElement class="button-row">
                 <ui:Button name="sell-button" text="Sell" />
+                <ui:Button name="hack-button" text="Try Hacking" />
                 <ui:Button name="send-button" text="Send away" />
-                <ui:Button name="back-button" text="Back" />
+                <ui:Button name="close-button" text="Close" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

@@ -15,9 +15,8 @@ MonoBehaviour:
   displayName: Av1ho0
   model: Yemeni
   status: 1
-  level1Text: '{items} sure costs more than it used to.
-
-    Agadoo.'
+  generalLine: 'My name is Av1ho0, and I''m here to say: "Agadoo".'
+  level1Text: '{items} sure costs more than it used to.'
   level2Text: '{codeword}... I would like to buy some {items} please.'
   wantedItems:
   - {fileID: 11400000, guid: 9f9e2db4802d65b46b6a6fe9ef17e952, type: 2}

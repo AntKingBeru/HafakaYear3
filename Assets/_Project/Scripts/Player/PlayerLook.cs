@@ -19,7 +19,7 @@ namespace Hafaka.Player
         {
             transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
 
-            GameConfig.PlayerLookConfig config = GameConfig.Look;
+            PlayerLookConfig config = GameConfig.Look;
             _pitch = Mathf.Clamp(0f, config.MinPitch, config.MaxPitch);
             if (cameraTransform)
                 ApplyPitch();
@@ -51,7 +51,7 @@ namespace Hafaka.Player
                 return;
             }
 
-            GameConfig.PlayerLookConfig config = GameConfig.Look;
+            PlayerLookConfig config = GameConfig.Look;
             delta *= config.Sensitivity;
 
             transform.Rotate(0f, delta.x, 0f, Space.Self);

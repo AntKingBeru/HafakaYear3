@@ -1,0 +1,14 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/_Project/UI/Styles/Kiosk.uss?fileID=7433441132597879392&amp;guid=1c4d03286a5290f41b195d886aa4dc6e&amp;type=3#Kiosk"/>
+    <ui:VisualElement name="screen" class="screen-overlay">
+        <ui:VisualElement class="panel">
+            <ui:Label text="The inspector is here" class="title" />
+            <ui:Label name="summary-label" />
+            <ui:Label text="Game over." class="banned" />
+            <ui:VisualElement class="button-row">
+                <ui:Button name="restart-button" text="Restart" />
+                <ui:Button name="quit-button" text="Quit" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

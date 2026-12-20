@@ -6,7 +6,7 @@ namespace Hafaka.Interactions.Highlighting
 {
     public class TintHighlight : HighlightBase
     {
-        [SerializeField] private GameConfig.HighlightStyle style = GameConfig.HighlightStyle.Pickup;
+        [SerializeField] private HighlightStyle style = HighlightStyle.Pickup;
         [Tooltip("Renderers to tint. Empty = all renderers on this object and its children (collected once).")]
         [SerializeField] private Renderer[] targetRenderers;
 
@@ -41,7 +41,7 @@ namespace Hafaka.Interactions.Highlighting
 
         private float GetTintAmount()
         {
-            GameConfig.HighlightConfig config = GameConfig.Highlight;
+            HighlightConfig config = GameConfig.Highlight;
             if (config.PulseSpeed <= 0f)
                 return config.Strength;
 

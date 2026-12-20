@@ -1,4 +1,7 @@
+// Base for every UI Toolkit presenter: binds to its PanelRenderer's elements whenever the UI (re)loads, hooks buttons
+// and (un)subscribes to game events. Template Method – subclasses fill in Bind / Subscribe / Unsubscribe / OnBound.
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Hafaka.Core;
 using UnityEngine;
@@ -25,6 +28,9 @@ namespace Hafaka.UI
         {
             if (!_panelRenderer)
                 _panelRenderer = GetComponent<PanelRenderer>();
+            // NOTE: Block BEFORE registering – the callback can fire immediately and must find the block to release.
+            if (!IsBound)
+                StartupGate.Block(this);
             // NOTE: Unity's documented pattern – the callback runs once the tree is built, and again on every reload.
             _panelRenderer.RegisterUIReloadCallback(HandleUIReload);
             TrySubscribe();
@@ -33,16 +39,18 @@ namespace Hafaka.UI
         // NOTE: Elements and buttons stay bound while disabled – only game events stop. Re-enabling resumes without rebinding.
         protected virtual void OnDisable()
         {
+            StartupGate.Release(this);
             if (_panelRenderer)
                 _panelRenderer.UnregisterUIReloadCallback(HandleUIReload);
             UnsubscribeFromEvents();
         }
 
-        // NOTE: Diagnostic only – if the tree isn't loaded by now, events raised before it loads were missed.
-        private void Start()
+        // NOTE: Diagnostic only – one frame in. The first work day waits for every view anyway (StartupGate).
+        private IEnumerator Start()
         {
+            yield return null;
             if (!IsBound)
-                Debug.LogWarning($"[{GetType().Name}] {name}'s UI wasn't loaded by Start – check its Panel Renderer.", this);
+                Debug.LogWarning($"[{GetType().Name}] {name}'s UI still isn't loaded after the first frame – check its Panel Renderer.", this);
         }
 
         // NOTE: Find elements here with Find / BindButton. Runs again after every UI reload.
@@ -84,6 +92,9 @@ namespace Hafaka.UI
         {
             if (IsBound && version == _boundVersion)
                 return;
+
+            // NOTE: The tree has arrived – stop holding the first work day, even if binding fails below (it logs its own error).
+            StartupGate.Release(this);
 
             // NOTE: Nothing may touch the old tree from here on.
             UnsubscribeFromEvents();

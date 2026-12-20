@@ -1,4 +1,6 @@
+// Shows the crosshair during play and hides it while any screen is open.
 using Hafaka.Core;
+using Hafaka.Systems;
 using UnityEngine.UIElements;
 
 namespace Hafaka.UI.Hud
@@ -13,7 +15,13 @@ namespace Hafaka.UI.Hud
         protected override void Subscribe(GameEventsRelay relay) => relay.OnScreenStateChanged.AddListener(HandleScreenStateChanged);
         protected override void Unsubscribe(GameEventsRelay relay) => relay.OnScreenStateChanged.RemoveListener(HandleScreenStateChanged);
 
-        protected override void OnBound() => SetShown(_crosshair, !_isAnyScreenOpen);
+        // NOTE: Pull from the single tracker (found by code) – its first broadcast may have happened before this bound.
+        protected override void OnBound()
+        {
+            if (ScreenStateTracker.TryGet(out ScreenStateTracker screens))
+                _isAnyScreenOpen = screens.IsAnyOpen;
+            SetShown(_crosshair, !_isAnyScreenOpen);
+        }
 
         private void HandleScreenStateChanged(bool isAnyScreenOpen)
         {

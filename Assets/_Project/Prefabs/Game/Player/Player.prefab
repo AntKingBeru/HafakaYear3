@@ -9,8 +9,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2632028775987627039}
-  - component: {fileID: 4782742161195035520}
-  - component: {fileID: 4613162628413514587}
   - component: {fileID: 3667204176778753907}
   - component: {fileID: 766428884673197622}
   - component: {fileID: 2220014329244253568}
@@ -39,44 +37,6 @@ Transform:
   - {fileID: 4684242784931468243}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!143 &4782742161195035520
-CharacterController:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2327413103291955750}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Height: 1.8
-  m_Radius: 0.3
-  m_SlopeLimit: 45
-  m_StepOffset: 0.3
-  m_SkinWidth: 0.08
-  m_MinMoveDistance: 0.001
-  m_Center: {x: 0, y: 0.9, z: 0}
---- !u!114 &4613162628413514587
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2327413103291955750}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 760fea2e8353391499c3ae03d0d4bd1e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Player.PlayerMovement
-  moveAction: {fileID: -6097367312331062668, guid: a7cc1e0272d78a24da5c3f37f913f010, type: 3}
 --- !u!114 &3667204176778753907
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -147,7 +107,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Player.PlayerControlGate
   gatedBehaviours:
-  - {fileID: 4613162628413514587}
   - {fileID: 3667204176778753907}
   - {fileID: 2220014329244253568}
   - {fileID: 3415441736993861429}

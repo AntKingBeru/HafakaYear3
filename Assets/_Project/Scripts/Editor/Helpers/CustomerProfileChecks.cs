@@ -1,14 +1,17 @@
+// Plain-language problems with a customer, shared by the Customer Studio inspector and its list rows.
 using System.Collections.Generic;
-using Hafaka.Customers;
 using Hafaka.Items;
+using Hafaka.Customers;
 using UnityEditor;
 
 namespace Hafaka.EditorTools
 {
     public static class CustomerProfileChecks
     {
+        // NOTE: Must match CustomerProfile's serialized field names (the name uses DataCollectionDefinition.NameProperty).
         public const string ModelProperty = "model";
         public const string StatusProperty = "status";
+        public const string GeneralLineProperty = "generalLine";
         public const string Level1Property = "level1Text";
         public const string Level2Property = "level2Text";
         public const string WantedItemsProperty = "wantedItems";
@@ -28,39 +31,48 @@ namespace Hafaka.EditorTools
             var problems = new List<string>();
             CustomerStatus status = GetStatus(profile);
 
-            CheckIdentifier(problems, "name", Read(profile, DataCollectionDefinition.NameProperty), "the file name is shown instead");
-            CheckIdentifier(problems, "model", Read(profile, ModelProperty), "the player sees an empty model");
-            CheckLevelText(problems, "Level 1", Read(profile, Level1Property), status);
-            CheckLevelText(problems, "Level 2", Read(profile, Level2Property), status);
+            CheckName(problems, Read(profile, DataCollectionDefinition.NameProperty));
+            CheckCharacters(problems, "model", Read(profile, ModelProperty)); // NOTE: May be empty – it isn't shown in the game.
+            CheckTaggedText(problems, "General line", Read(profile, GeneralLineProperty), status,
+                            "the customer says nothing at the window");
+            CheckTaggedText(problems, "Level 1 text", Read(profile, Level1Property), status,
+                            "unlocking it shows \"Nothing more to learn.\"");
+            CheckTaggedText(problems, "Level 2 text", Read(profile, Level2Property), status,
+                            "unlocking it shows \"Nothing more to learn.\"");
             CheckWantedItems(problems, profile.FindProperty(WantedItemsProperty), status);
             return problems;
         }
 
-        private static void CheckIdentifier(List<string> problems, string field, string value, string whenEmpty)
+        private static void CheckName(List<string> problems, string value)
         {
             if (string.IsNullOrWhiteSpace(value))
             {
-                problems.Add($"No {field} yet – {whenEmpty}.");
+                problems.Add("No name yet – the file name is shown instead.");
                 return;
             }
+            CheckCharacters(problems, "name", value);
+        }
+
+        private static void CheckCharacters(List<string> problems, string field, string value)
+        {
             if (!CustomerTextRules.IsClean(value))
                 problems.Add($"The {field} has characters that aren't allowed – only {CustomerTextRules.AllowedDescription}.");
         }
 
-        private static void CheckLevelText(List<string> problems, string level, string text, CustomerStatus status)
+        private static void CheckTaggedText(List<string> problems, string label, string text, CustomerStatus status, string whenEmpty)
         {
             if (string.IsNullOrWhiteSpace(text))
             {
-                problems.Add($"{level} text is empty – unlocking it shows \"Nothing more to learn.\"");
+                problems.Add($"{label} is empty – {whenEmpty}.");
                 return;
             }
 
             string unknown = CustomerTextRules.FindUnknownTag(text);
             if (unknown != null)
-                problems.Add($"{level}: unknown tag {unknown} – use {CustomerTextRules.CodeWordTag} or {CustomerTextRules.ItemsTag} (lower case, no spaces).");
+                problems.Add($"{label}: unknown tag {unknown} – use {CustomerTextRules.CodeWordTag} or {CustomerTextRules.ItemsTag} (lower case, no spaces).");
 
             if (status == CustomerStatus.Regular && text.Contains(CustomerTextRules.CodeWordTag))
-                problems.Add($"{level}: Regular customers never say a code word – {CustomerTextRules.CodeWordTag} shows as \"{CustomerTextRules.NoCodeWord}\".");
+                problems.Add($"{label}: Regular customers never say a code word – {CustomerTextRules.CodeWordTag} shows as \"{CustomerTextRules.NoCodeWord}\".");
         }
 
         private static void CheckWantedItems(List<string> problems, SerializedProperty items, CustomerStatus status)

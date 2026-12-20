@@ -5,17 +5,19 @@
             <ui:Label name="title-label" class="title" />
             <ui:VisualElement name="play-area">
                 <ui:VisualElement class="info-row">
+                    <ui:Label name="level-label" class="highlight" />
+                    <ui:Label name="progress-label" />
                     <ui:Label name="timer-label" class="highlight" />
-                    <ui:Label name="score-label" />
                 </ui:VisualElement>
                 <ui:VisualElement name="board-host" class="board-host" />
-                <ui:Label text="Drag from the green dot to the gold dot. Red lines block the way." class="hint" />
+                <ui:Label text="Drag from the green dot to the gold dot. Red lines block the way. Run out of time and the customer leaves." class="hint" />
             </ui:VisualElement>
             <ui:VisualElement name="results-area">
-                <ui:Label name="result-label" class="highlight" />
-                <ui:Label name="tier-label" />
+                <ui:Label name="result-label" class="result-ok" />
+                <ui:Label name="unlocked-label" />
                 <ui:VisualElement class="button-row">
-                    <ui:Button name="continue-button" text="Continue" />
+                    <ui:Button name="next-button" text="Try level 2" />
+                    <ui:Button name="back-button" text="Back to conversation" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

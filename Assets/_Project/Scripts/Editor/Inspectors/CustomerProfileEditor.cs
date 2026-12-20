@@ -1,6 +1,8 @@
+// Customer Studio inspector: name and model, hidden status, the always-shown general line and the two texts hacking
+// unlocks (with live previews), optional wanted items and setup warnings.
 using System.Collections.Generic;
-using Hafaka.Customers;
 using Hafaka.Items;
+using Hafaka.Customers;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine.UIElements;
@@ -10,12 +12,14 @@ namespace Hafaka.EditorTools
     [CustomEditor(typeof(CustomerProfile))]
     public class CustomerProfileEditor : Editor
     {
+        // NOTE: Sample code words for the preview – the game uses the real words of the day.
         private const string SampleTodayWord = "Pelican";
         private const string SampleOldWord = "Blue Moon";
 
         private Label _title;
         private Label _statusBadge;
         private Label _level0Preview;
+        private Label _linePreview;
         private Label _level1Preview;
         private Label _level2Preview;
         private VisualElement _warnings;
@@ -27,30 +31,33 @@ namespace Hafaka.EditorTools
             root.Add(BuildHeader());
             root.Add(new HelpBox($"Name and model may only use {CustomerTextRules.AllowedDescription}. " +
                                  "Anything else is removed when you press Enter or click away.", HelpBoxMessageType.Info));
-            root.Add(IdField(DataCollectionDefinition.NameProperty, "Name"));
-            root.Add(IdField(CustomerProfileChecks.ModelProperty, "Model"));
+            root.Add(IdField(DataCollectionDefinition.NameProperty, "Name", "Shown to the player in the conversation window."));
+            root.Add(IdField(CustomerProfileChecks.ModelProperty, "Model", "For the team – not shown in the game right now."));
             root.Add(new PropertyField(serializedObject.FindProperty(CustomerProfileChecks.StatusProperty), "Status (hidden)")
                 { tooltip = "Never shown to the player." });
             root.Add(new HelpBox(
                 "Status is never shown to the player.\n" +
-                "Regular – wants regular items, snitches if they see a banned item.\n" +
-                "Banned – genuine buyer, says today's code word, never snitches.\n" +
-                "Snitch – wants banned items, says an old code word or none, snitches if they see a banned item.",
+                "Regular – wants regular items, says no code word.\n" +
+                "Banned – genuine buyer, says today's code word.\n" +
+                "Snitch – wants banned items, says an old code word or none. Their reviews are reversed: delivering to them raises suspicion.",
                 HelpBoxMessageType.None));
 
             root.Add(DataStudioStyles.SectionHeader("Level 0 – always shown"));
             _level0Preview = AddPreview(root);
+            root.Add(new PropertyField(serializedObject.FindProperty(CustomerProfileChecks.GeneralLineProperty), "General Line")
+                { tooltip = "What they say at the window." });
+            _linePreview = AddPreview(root);
 
-            root.Add(DataStudioStyles.SectionHeader("Level 1 – unlocked by a good mini-game score"));
+            root.Add(DataStudioStyles.SectionHeader("Level 1 – unlocked by passing hacking level 1"));
             root.Add(new PropertyField(serializedObject.FindProperty(CustomerProfileChecks.Level1Property), "Text"));
             _level1Preview = AddPreview(root);
 
-            root.Add(DataStudioStyles.SectionHeader("Level 2 – unlocked by a great mini-game score"));
+            root.Add(DataStudioStyles.SectionHeader("Level 2 – unlocked by passing hacking level 2"));
             root.Add(new PropertyField(serializedObject.FindProperty(CustomerProfileChecks.Level2Property), "Text"));
             _level2Preview = AddPreview(root);
 
-            root.Add(new HelpBox($"Tags for level texts: {CustomerTextRules.CodeWordTag} = the code word this customer says that day, " +
-                                 $"{CustomerTextRules.ItemsTag} = what they asked for.", HelpBoxMessageType.Info));
+            root.Add(new HelpBox($"Tags for the general line and level texts: {CustomerTextRules.CodeWordTag} = the code word this " +
+                                 $"customer says that day, {CustomerTextRules.ItemsTag} = what they asked for.", HelpBoxMessageType.Info));
 
             root.Add(DataStudioStyles.SectionHeader("Wanted items (optional)"));
             root.Add(new HelpBox("Leave empty for a random item of the right kind every visit.", HelpBoxMessageType.None));
@@ -61,7 +68,8 @@ namespace Hafaka.EditorTools
             _fixButton = new Button(RemoveInvalidCharacters) { text = "Remove characters that aren't allowed" };
             root.Add(_fixButton);
             root.Add(new Button(RenameFileToMatch) { text = "Rename file to match name" });
-            
+
+            // NOTE: Redraws previews, badge and warnings on every change, Undo included.
             root.TrackSerializedObjectValue(serializedObject, _ => Refresh());
             Refresh();
             return root;
@@ -83,9 +91,10 @@ namespace Hafaka.EditorTools
             header.Add(_statusBadge);
             return header;
         }
-        
-        private static TextField IdField(string property, string label) =>
-            new(label) { bindingPath = property, isDelayed = true, tooltip = "Shown to the player from the start." };
+
+        // NOTE: Delayed – saves on Enter / click-away, so removing bad characters never fights the caret while typing.
+        private static TextField IdField(string property, string label, string tooltip) =>
+            new(label) { bindingPath = property, isDelayed = true, tooltip = tooltip };
 
         private static Label AddPreview(VisualElement root)
         {
@@ -99,7 +108,6 @@ namespace Hafaka.EditorTools
             serializedObject.Update();
             CustomerStatus status = CustomerProfileChecks.GetStatus(serializedObject);
             string cleanName = CustomerTextRules.Sanitize(CustomerProfileChecks.Read(serializedObject, DataCollectionDefinition.NameProperty));
-            string cleanModel = CustomerTextRules.Sanitize(CustomerProfileChecks.Read(serializedObject, CustomerProfileChecks.ModelProperty));
 
             _title.text = cleanName.Length > 0 ? cleanName : target.name;
             _statusBadge.text = status.ToString().ToUpperInvariant();
@@ -113,7 +121,8 @@ namespace Hafaka.EditorTools
                 _ => null
             };
 
-            _level0Preview.text = $"{_title.text} · Model {(cleanModel.Length > 0 ? cleanModel : "-")} · wants {items}";
+            _level0Preview.text = $"{_title.text} · wants {items}";
+            _linePreview.text = Preview(CustomerProfileChecks.Read(serializedObject, CustomerProfileChecks.GeneralLineProperty), codeWord, items);
             _level1Preview.text = Preview(CustomerProfileChecks.Read(serializedObject, CustomerProfileChecks.Level1Property), codeWord, items);
             _level2Preview.text = Preview(CustomerProfileChecks.Read(serializedObject, CustomerProfileChecks.Level2Property), codeWord, items);
 
@@ -134,8 +143,7 @@ namespace Hafaka.EditorTools
             SerializedProperty list = serializedObject.FindProperty(CustomerProfileChecks.WantedItemsProperty);
             if (list != null)
                 for (var i = 0; i < list.arraySize; i++)
-                    if (list.GetArrayElementAtIndex(i).objectReferenceValue is ItemDefinition item)
-                        names.Add(item.DisplayName);
+                    if (list.GetArrayElementAtIndex(i).objectReferenceValue is ItemDefinition item) names.Add(item.DisplayName);
 
             if (names.Count > 0)
                 return string.Join(", ", names);
@@ -151,7 +159,7 @@ namespace Hafaka.EditorTools
                 if (property != null)
                     property.stringValue = CustomerTextRules.Sanitize(property.stringValue);
             }
-            serializedObject.ApplyModifiedProperties();
+            serializedObject.ApplyModifiedProperties(); // NOTE: Records Undo.
             Refresh();
         }
 

@@ -1,4 +1,4 @@
-// Placeholder visuals: shows a customer or inspector stand-in at the window while they're being served.
+// Placeholder visuals: shows a customer stand-in at the window while they're being served.
 using Hafaka.Core;
 using UnityEngine;
 
@@ -8,16 +8,17 @@ namespace Hafaka.Customers
     {
         [SerializeField] private Transform standPoint;
         [SerializeField] private GameObject customerPrefab;
-        [SerializeField] private GameObject inspectorPrefab;
 
-        // NOTE: Spawned once and toggled (a tiny object pool) – only one visitor is ever visible.
-        private GameObject _customerAvatar;
-        private GameObject _inspectorAvatar;
+        // NOTE: Spawned once and toggled (a tiny object pool) – only one customer is ever visible.
+        private GameObject _avatar;
 
         private void Awake()
         {
-            _customerAvatar = Spawn(customerPrefab);
-            _inspectorAvatar = Spawn(inspectorPrefab);
+            if (!customerPrefab)
+                return;
+            Transform point = standPoint ? standPoint : transform;
+            _avatar = Instantiate(customerPrefab, point.position, point.rotation, point);
+            _avatar.SetActive(false);
         }
 
         private void OnEnable()
@@ -26,8 +27,6 @@ namespace Hafaka.Customers
                 return;
             relay.OnCustomerArrived.AddListener(HandleCustomerArrived);
             relay.OnCustomerLeft.AddListener(HandleCustomerLeft);
-            relay.OnInspectorArrived.AddListener(HandleInspectorArrived);
-            relay.OnInspectionCompleted.AddListener(HideAll);
         }
 
         private void OnDisable()
@@ -36,37 +35,15 @@ namespace Hafaka.Customers
                 return;
             relay.OnCustomerArrived.RemoveListener(HandleCustomerArrived);
             relay.OnCustomerLeft.RemoveListener(HandleCustomerLeft);
-            relay.OnInspectorArrived.RemoveListener(HandleInspectorArrived);
-            relay.OnInspectionCompleted.RemoveListener(HideAll);
         }
 
-        private GameObject Spawn(GameObject prefab)
-        {
-            if (!prefab)
-                return null;
-            Transform point = standPoint ? standPoint : transform;
-            GameObject avatar = Instantiate(prefab, point.position, point.rotation, point);
-            avatar.SetActive(false);
-            return avatar;
-        }
+        private void HandleCustomerArrived(CustomerData customer) => SetVisible(true);
+        private void HandleCustomerLeft(CustomerData customer, CustomerLeaveReason reason) => SetVisible(false);
 
-        private void HandleCustomerArrived(CustomerData customer) => Show(_customerAvatar);
-        private void HandleCustomerLeft(CustomerData customer, CustomerLeaveReason reason) => HideAll();
-        private void HandleInspectorArrived() => Show(_inspectorAvatar);
-
-        private void Show(GameObject avatar)
+        private void SetVisible(bool isVisible)
         {
-            HideAll();
-            if (avatar)
-                avatar.SetActive(true);
-        }
-
-        private void HideAll()
-        {
-            if (_customerAvatar)
-                _customerAvatar.SetActive(false);
-            if (_inspectorAvatar)
-                _inspectorAvatar.SetActive(false);
+            if (_avatar)
+                _avatar.SetActive(isVisible);
         }
     }
 }

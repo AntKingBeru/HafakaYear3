@@ -64,7 +64,7 @@ namespace Hafaka.EditorTools
             _title.style.color = banned ? new StyleColor(DataStudioStyles.BannedRed) : new StyleColor(StyleKeyword.Null);
             DataStudioStyles.SetVisible(_bannedBadge, banned);
 
-            GameConfig.EconomyConfig economy = EconomyPreview.Get(out bool fromScene);
+            EconomyConfig economy = EconomyPreview.Get(out bool fromScene);
             float multiplier = banned ? economy.BannedSaleMultiplier : economy.RegularSaleMultiplier;
             _saleValue.text = $"Sells for {economy.GetSaleValue(cost, banned)}  (cost × {multiplier})" +
                               (fromScene ? string.Empty : "  – default prices: no GameConfig in the open scene");
