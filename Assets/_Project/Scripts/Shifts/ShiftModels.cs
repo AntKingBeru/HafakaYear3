@@ -1,6 +1,7 @@
 // Shared work-day types: the phases of one work day.
 namespace Hafaka.Shifts
 {
-    // NOTE: In order. Supplier and Summary are screens (clock stopped); Prep, CustomerHours and AfterHours run the clock.
-    public enum DayPhase { None, Supplier, Prep, CustomerHours, AfterHours, Summary }
+    // NOTE: In order. Prep and CustomerHours run the clock. AfterHours waits for the player to end the day at the PC.
+    // Prep is skipped on shifts with 0 prep seconds.
+    public enum DayPhase { None, Prep, CustomerHours, AfterHours, Summary }
 }

@@ -1,7 +1,9 @@
-// The backroom shelf where supplier deliveries appear: spawns each delivered item's 3D object into a free slot.
+// The backroom shelf where deliveries appear: spawns each item's 3D object into a free slot. Items that don't fit wait
+// and appear as soon as the player clears a slot.
+using System.Collections.Generic;
 using Hafaka.Core;
-using Hafaka.Interactions;
 using Hafaka.Items;
+using Hafaka.Interactions;
 using UnityEngine;
 
 namespace Hafaka.Storage
@@ -11,8 +13,11 @@ namespace Hafaka.Storage
         [Tooltip("A PlacementSpot of kind Backroom.")]
         [SerializeField] private PlacementSpot shelf;
 
-        // NOTE: The supplier checks this before accepting an order, so deliveries always fit.
-        public int FreeSpace => shelf ? shelf.FreeSlots : 0;
+        // NOTE: Delivered but no free slot yet – paid items are never lost.
+        private readonly Queue<ItemDefinition> _waiting = new();
+
+        // NOTE: Checked before an order is accepted. Items still waiting already claim a slot.
+        public int FreeSpace => shelf ? Mathf.Max(0, shelf.FreeSlots - _waiting.Count) : 0;
 
         private void Awake()
         {
@@ -24,25 +29,40 @@ namespace Hafaka.Storage
 
         private void OnEnable()
         {
-            if (GameEventsRelay.TryGet(out GameEventsRelay relay))
-                relay.OnSupplyDelivered.AddListener(HandleSupplyDelivered);
+            if (!GameEventsRelay.TryGet(out var relay))
+                return;
+            relay.OnSupplyDelivered.AddListener(HandleSupplyDelivered);
+            relay.OnItemPickedUp.AddListener(HandleItemPickedUp);
         }
 
         private void OnDisable()
         {
-            if (GameEventsRelay.TryGet(out GameEventsRelay relay))
-                relay.OnSupplyDelivered.RemoveListener(HandleSupplyDelivered);
+            if (!GameEventsRelay.TryGet(out var relay))
+                return;
+            relay.OnSupplyDelivered.RemoveListener(HandleSupplyDelivered);
+            relay.OnItemPickedUp.RemoveListener(HandleItemPickedUp);
         }
 
         private void HandleSupplyDelivered(ItemDefinition[] items)
         {
             foreach (var definition in items)
-                Spawn(definition);
+                _waiting.Enqueue(definition);
+            FillShelf();
+        }
+
+        // NOTE: An item leaves its slot before this event, so a slot it freed on this shelf is already empty.
+        private void HandleItemPickedUp(PickupItem item) => FillShelf();
+
+        private void FillShelf()
+        {
+            if (!shelf)
+                return;
+            while (_waiting.Count > 0 && shelf.FirstFreeSlot >= 0) Spawn(_waiting.Dequeue());
         }
 
         private void Spawn(ItemDefinition definition)
         {
-            if (!shelf || !definition)
+            if (!definition)
                 return;
             if (!definition.Prefab)
             {
@@ -50,17 +70,10 @@ namespace Hafaka.Storage
                 return;
             }
 
-            int slot = shelf.FirstFreeSlot;
-            if (slot < 0)
-            {
-                Debug.LogWarning($"[DeliveryZone] Backroom full – {definition.DisplayName} skipped.", this);
-                return;
-            }
-
-            PickupItem item = Instantiate(definition.Prefab);
+            var item = Instantiate(definition.Prefab);
             item.name = definition.DisplayName;
             item.Bind(definition); // NOTE: The ordered item wins over whatever the prefab was set to.
-            shelf.Store(item, slot);
+            shelf.Store(item, shelf.FirstFreeSlot);
         }
     }
 }

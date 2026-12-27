@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2353698792979054514}
+  - component: {fileID: 6435759270218791351}
   - component: {fileID: 673133413746501497}
   - component: {fileID: 878292981225609547}
   - component: {fileID: 1176647868693222364}
@@ -18,6 +19,7 @@ GameObject:
   - component: {fileID: 2226216074876774247}
   - component: {fileID: 7727191149804223754}
   - component: {fileID: 4436493219120463769}
+  - component: {fileID: 3615528366574853469}
   - component: {fileID: 5644513385871705321}
   - component: {fileID: 1101751535307564328}
   - component: {fileID: 3803343170275095735}
@@ -25,6 +27,7 @@ GameObject:
   - component: {fileID: 5638782015603242726}
   - component: {fileID: 8909349646393102825}
   - component: {fileID: 8960156775411467574}
+  - component: {fileID: 7441949659001085015}
   m_Layer: 0
   m_Name: GameFlow
   m_TagString: Untagged
@@ -47,6 +50,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 9198114446775982753}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6435759270218791351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 161171527245697535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eedda6aa86620a240939ab1781295ff5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Systems.ActionTimeGate
 --- !u!114 &673133413746501497
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -59,6 +74,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01e5122ab21b75b428a0240d0bdbef7f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.TimeSystem.GameClock
+  gate: {fileID: 6435759270218791351}
 --- !u!114 &878292981225609547
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -76,6 +92,8 @@ MonoBehaviour:
   supplier: {fileID: 1262824546262288065}
   customerSources: {fileID: 5969235687372697495}
   ledger: {fileID: 4436493219120463769}
+  codeWords: {fileID: 6643306884460382061}
+  news: {fileID: 7441949659001085015}
 --- !u!114 &1176647868693222364
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -102,8 +120,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: abb1df0398665614c85860e4e8643374, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Supplier.SupplierService
-  codeWords: {fileID: 6643306884460382061}
   wallet: {fileID: 7727191149804223754}
+  rent: {fileID: 3615528366574853469}
   deliveryZone: {fileID: 0}
 --- !u!114 &5969235687372697495
 MonoBehaviour:
@@ -171,6 +189,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4057903348899ef4294eb0f5b050cc0f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Economy.WorkDayLedger
+--- !u!114 &3615528366574853469
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 161171527245697535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7625b5b9ffce044db3d7ebc0625ef96, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Economy.RentLedger
+  wallet: {fileID: 7727191149804223754}
+  ledger: {fileID: 4436493219120463769}
 --- !u!114 &5644513385871705321
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -206,6 +238,7 @@ MonoBehaviour:
   clock: {fileID: 673133413746501497}
   codeWords: {fileID: 6643306884460382061}
   meter: {fileID: 8960156775411467574}
+  rent: {fileID: 3615528366574853469}
 --- !u!114 &3803343170275095735
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -246,6 +279,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Customers.CustomerPatienceTimer
   window: {fileID: 2359408619859645865}
+  gate: {fileID: 6435759270218791351}
 --- !u!114 &8909349646393102825
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -270,6 +304,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 86dce0c98588a1344a2baf6a62edb292, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Reviews.SuspicionMeter
+--- !u!114 &7441949659001085015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 161171527245697535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8872e8fd23bd9b542a9204a17c9d7468, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.News.NewsDesk
 --- !u!1 &1333260615918647635
 GameObject:
   m_ObjectHideFlags: 0
@@ -298,7 +344,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1733426935240542361}
   m_Father: {fileID: 635059020119886855}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!1 &4403106909130616723
@@ -401,6 +448,37 @@ Transform:
   - {fileID: 2353698792979054514}
   - {fileID: 635059020119886855}
   m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6493711220420486141
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1733426935240542361}
+  m_Layer: 0
+  m_Name: PatienceBar
+  m_TagString: Untagged
+  m_Icon: {fileID: 1206586993520771344, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1733426935240542361
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6493711220420486141}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 2.25, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7171874408203799424}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8698206580781193855
 GameObject:

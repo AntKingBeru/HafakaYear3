@@ -1,7 +1,7 @@
 // Counts how long the customer at the window has waited (real seconds) and sends them away when their patience runs out.
-// Paused while hacking, in the pause menu and after game over.
+// The patience bar reads what's left from here.
 using Hafaka.Core;
-using Hafaka.MiniGame;
+using Hafaka.Systems;
 using UnityEngine;
 
 namespace Hafaka.Customers
@@ -9,59 +9,30 @@ namespace Hafaka.Customers
     public class CustomerPatienceTimer : MonoBehaviour
     {
         [SerializeField] private CustomerWindow window;
+        [SerializeField] private ActionTimeGate gate;
 
-        private bool _isPaused; // NOTE: ESC menu.
-        private bool _isHacking; // NOTE: From a level's start until the hacking screen is done (results prompt included).
-        private bool _isGameOver;
+        public bool IsWaiting => window && window.CurrentCustomer != null;
+
+        // NOTE: 1 = just arrived, 0 = about to leave. 0 when nobody is at the window.
+        public float Remaining01 =>
+            IsWaiting ? 1f - Mathf.Clamp01(window.CurrentCustomer.WaitSeconds / GameConfig.Reviews.PatienceSeconds) : 0f;
 
         private void Awake()
         {
-            if (!window)
-                Debug.LogError("[CustomerPatienceTimer] Window is not assigned.", this);
+            if (!window || !gate)
+                Debug.LogError("[CustomerPatienceTimer] Window and Gate (ActionTimeGate) must be assigned.", this);
         }
 
-        private void OnEnable()
-        {
-            if (!GameEventsRelay.TryGet(out GameEventsRelay relay))
-                return;
-            relay.OnPauseChanged.AddListener(HandlePauseChanged);
-            relay.OnMiniGameStarted.AddListener(HandleHackStarted);
-            relay.OnMiniGameClosed.AddListener(HandleHackEnded);
-            relay.OnMiniGameFailed.AddListener(HandleHackEnded);
-            relay.OnMiniGameCancelled.AddListener(HandleHackCancelled);
-            relay.OnGameOver.AddListener(HandleGameOver);
-        }
-
-        private void OnDisable()
-        {
-            if (!GameEventsRelay.TryGet(out GameEventsRelay relay))
-                return;
-            relay.OnPauseChanged.RemoveListener(HandlePauseChanged);
-            relay.OnMiniGameStarted.RemoveListener(HandleHackStarted);
-            relay.OnMiniGameClosed.RemoveListener(HandleHackEnded);
-            relay.OnMiniGameFailed.RemoveListener(HandleHackEnded);
-            relay.OnMiniGameCancelled.RemoveListener(HandleHackCancelled);
-            relay.OnGameOver.RemoveListener(HandleGameOver);
-        }
-
-        // NOTE: Real time (unscaled) – it keeps running while the conversation window is open.
+        // NOTE: Keeps running while the conversation window or the PC is open.
         private void Update()
         {
-            if (_isPaused || _isHacking || _isGameOver || !window)
-                return;
-            CustomerData customer = window.CurrentCustomer;
-            if (customer == null)
+            if (!IsWaiting || (gate && gate.IsFrozen))
                 return;
 
-            customer.AddWaitTime(Time.unscaledDeltaTime);
+            var customer = window.CurrentCustomer;
+            customer.AddWaitTime(Time.deltaTime);
             if (customer.WaitSeconds >= GameConfig.Reviews.PatienceSeconds)
                 window.Dismiss(CustomerLeaveReason.TimedOut);
         }
-
-        private void HandlePauseChanged(bool isPaused) => _isPaused = isPaused;
-        private void HandleHackStarted(CustomerData customer, RevealTier level) => _isHacking = true;
-        private void HandleHackEnded(MiniGameResult result) => _isHacking = false;
-        private void HandleHackCancelled() => _isHacking = false;
-        private void HandleGameOver() => _isGameOver = true;
     }
 }

@@ -1,10 +1,20 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="project://database/Assets/_Project/UI/Styles/Kiosk.uss?fileID=7433441132597879392&amp;guid=1c4d03286a5290f41b195d886aa4dc6e&amp;type=3#Kiosk"/>
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+        <ui:VisualElement name="patience" class="patience" picking-mode="Ignore">
+            <ui:VisualElement name="patience-fill" class="patience-fill" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:VisualElement class="hud-info" picking-mode="Ignore">
-            <ui:Label name="clock-label" text="Getting ready" picking-mode="Ignore" />
             <ui:Label name="money-label" text="Money: -" picking-mode="Ignore" />
             <ui:Label name="codeword-label" text="Code word: -" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement class="barometer" picking-mode="Ignore">
+            <ui:VisualElement class="barometer-tube" picking-mode="Ignore">
+                <ui:VisualElement name="barometer-fill" class="barometer-fill" picking-mode="Ignore" />
+                <ui:VisualElement name="barometer-open-mark" class="barometer-open-mark" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="barometer-bulb" picking-mode="Ignore" />
+            <ui:Label name="day-label" text="Starting" class="barometer-label" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="suspicion" class="suspicion" picking-mode="Ignore">
             <ui:Label text="Suspicion" picking-mode="Ignore" />

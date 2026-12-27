@@ -2,6 +2,7 @@
 using Hafaka.Core;
 using Hafaka.Items;
 using Hafaka.Shifts;
+using Hafaka.Economy;
 using Hafaka.Reviews;
 using Hafaka.Selling;
 using Hafaka.MiniGame;
@@ -25,6 +26,7 @@ namespace Hafaka.DebugTools
         [SerializeField] private GameClock clock;
         [SerializeField] private CodeWordLedger codeWords;
         [SerializeField] private SuspicionMeter meter;
+        [SerializeField] private RentLedger rent;
 
         [ContextMenu("1 Supplier - Order one of each item")]
         private void OrderOneOfEach()
@@ -33,7 +35,7 @@ namespace Hafaka.DebugTools
             {
                 if (!item)
                     continue;
-                OrderCheck check = supplier.CheckOrder(item, 1);
+                var check = supplier.CheckOrder(item, 1);
                 if (check == OrderCheck.Ok)
                     supplier.TryOrder(item, 1);
                 else
@@ -41,8 +43,12 @@ namespace Hafaka.DebugTools
             }
         }
 
-        [ContextMenu("2 Supplier - Finish visit")]
-        private void FinishSupplierVisit() => supplier.FinishVisit();
+        [ContextMenu("2a PC - Pay rent")]
+        private void PayRent() => Debug.Log(rent.TryPay() ? "[Debug] Rent paid." : "[Debug] No rent due, or not enough money.");
+
+        // NOTE: Works in after hours only – the same as the PC's button.
+        [ContextMenu("2b PC - End the day")]
+        private void EndDay() => cycle.EndDay();
 
         [ContextMenu("3 Customer - Sell the item on the register")]
         private void SellRegisterItem()

@@ -393,18 +393,26 @@ PrefabInstance:
       propertyPath: m_Name
       value: UI
       objectReference: {fileID: 0}
+    - target: {fileID: 1509202499746752022, guid: b362cb6ae97243642b70532ff15e1c93, type: 3}
+      propertyPath: clock
+      value: 
+      objectReference: {fileID: 1577132074}
     - target: {fileID: 2015415079489396842, guid: b362cb6ae97243642b70532ff15e1c93, type: 3}
       propertyPath: controller
       value: 
       objectReference: {fileID: 712980153}
-    - target: {fileID: 2524387408592250585, guid: b362cb6ae97243642b70532ff15e1c93, type: 3}
-      propertyPath: wallet
+    - target: {fileID: 2494951589295689584, guid: b362cb6ae97243642b70532ff15e1c93, type: 3}
+      propertyPath: timer
       value: 
-      objectReference: {fileID: 1577132075}
-    - target: {fileID: 2524387408592250585, guid: b362cb6ae97243642b70532ff15e1c93, type: 3}
-      propertyPath: supplier
+      objectReference: {fileID: 1577132076}
+    - target: {fileID: 2494951589295689584, guid: b362cb6ae97243642b70532ff15e1c93, type: 3}
+      propertyPath: anchor
       value: 
-      objectReference: {fileID: 1577132074}
+      objectReference: {fileID: 1223597025}
+    - target: {fileID: 2494951589295689584, guid: b362cb6ae97243642b70532ff15e1c93, type: 3}
+      propertyPath: viewCamera
+      value: 
+      objectReference: {fileID: 1627891179}
     - target: {fileID: 2527339637145488888, guid: b362cb6ae97243642b70532ff15e1c93, type: 3}
       propertyPath: pause
       value: 
@@ -586,7 +594,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7772462990580359098, guid: 5afc425d45264934f9eb37b59354b729, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3.5
+      value: 3.375
       objectReference: {fileID: 0}
     - target: {fileID: 7772462990580359098, guid: 5afc425d45264934f9eb37b59354b729, type: 3}
       propertyPath: m_LocalPosition.y
@@ -2991,6 +2999,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1879387433}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &1223597025 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1733426935240542361, guid: 00d5f6e754bc0464ebf6c4a5ff537856, type: 3}
+  m_PrefabInstance: {fileID: 1577132072}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1232715013
 GameObject:
   m_ObjectHideFlags: 0
@@ -4039,15 +4052,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Shifts.ShiftCycleController
 --- !u!114 &1577132074 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1262824546262288065, guid: 00d5f6e754bc0464ebf6c4a5ff537856, type: 3}
+  m_CorrespondingSourceObject: {fileID: 673133413746501497, guid: 00d5f6e754bc0464ebf6c4a5ff537856, type: 3}
   m_PrefabInstance: {fileID: 1577132072}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: abb1df0398665614c85860e4e8643374, type: 3}
+  m_Script: {fileID: 11500000, guid: 01e5122ab21b75b428a0240d0bdbef7f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Supplier.SupplierService
+  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.TimeSystem.GameClock
 --- !u!114 &1577132075 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7727191149804223754, guid: 00d5f6e754bc0464ebf6c4a5ff537856, type: 3}
@@ -4059,6 +4072,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7464cc3451179c34e9c8f07e9c7b449a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Economy.Wallet
+--- !u!114 &1577132076 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5638782015603242726, guid: 00d5f6e754bc0464ebf6c4a5ff537856, type: 3}
+  m_PrefabInstance: {fileID: 1577132072}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 991904b0cac20304285bd732a3ab33cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Customers.CustomerPatienceTimer
 --- !u!114 &1577132077 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2226216074876774247, guid: 00d5f6e754bc0464ebf6c4a5ff537856, type: 3}
@@ -4092,6 +4116,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 86dce0c98588a1344a2baf6a62edb292, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Reviews.SuspicionMeter
+--- !u!114 &1577132081 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7441949659001085015, guid: 00d5f6e754bc0464ebf6c4a5ff537856, type: 3}
+  m_PrefabInstance: {fileID: 1577132072}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8872e8fd23bd9b542a9204a17c9d7468, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.News.NewsDesk
+--- !u!114 &1577132082 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3615528366574853469, guid: 00d5f6e754bc0464ebf6c4a5ff537856, type: 3}
+  m_PrefabInstance: {fileID: 1577132072}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7625b5b9ffce044db3d7ebc0625ef96, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Economy.RentLedger
 --- !u!1001 &1625275721
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4276,6 +4322,21 @@ MonoBehaviour:
 --- !u!4 &1627891178 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2632028775987627039, guid: 7d7befebc60d09c4b8cd10559a6d6e3b, type: 3}
+  m_PrefabInstance: {fileID: 1627891176}
+  m_PrefabAsset: {fileID: 0}
+--- !u!20 &1627891179 stripped
+Camera:
+  m_CorrespondingSourceObject: {fileID: 1907930599577546912, guid: 7d7befebc60d09c4b8cd10559a6d6e3b, type: 3}
+  m_PrefabInstance: {fileID: 1627891176}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1627891180 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4684242784931468243, guid: 7d7befebc60d09c4b8cd10559a6d6e3b, type: 3}
+  m_PrefabInstance: {fileID: 1627891176}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1627891181 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6370217275810468998, guid: 7d7befebc60d09c4b8cd10559a6d6e3b, type: 3}
   m_PrefabInstance: {fileID: 1627891176}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1632356189
@@ -4512,6 +4573,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7772462990580359098, guid: 5afc425d45264934f9eb37b59354b729, type: 3}
   m_PrefabInstance: {fileID: 1716132667}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1716545357 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1262824546262288065, guid: 00d5f6e754bc0464ebf6c4a5ff537856, type: 3}
+  m_PrefabInstance: {fileID: 1577132072}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abb1df0398665614c85860e4e8643374, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Supplier.SupplierService
 --- !u!1 &1731289941
 GameObject:
   m_ObjectHideFlags: 0
@@ -5220,6 +5292,91 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7772462990580359098, guid: 5afc425d45264934f9eb37b59354b729, type: 3}
   m_PrefabInstance: {fileID: 2088920754}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &486815945021414941
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3089015843758488314, guid: c478e663e2cab944e8a96289e605ace4, type: 3}
+      propertyPath: news
+      value: 
+      objectReference: {fileID: 1577132081}
+    - target: {fileID: 3089015843758488314, guid: c478e663e2cab944e8a96289e605ace4, type: 3}
+      propertyPath: rent
+      value: 
+      objectReference: {fileID: 1577132082}
+    - target: {fileID: 3089015843758488314, guid: c478e663e2cab944e8a96289e605ace4, type: 3}
+      propertyPath: cycle
+      value: 
+      objectReference: {fileID: 1577132073}
+    - target: {fileID: 3089015843758488314, guid: c478e663e2cab944e8a96289e605ace4, type: 3}
+      propertyPath: wallet
+      value: 
+      objectReference: {fileID: 1577132075}
+    - target: {fileID: 3089015843758488314, guid: c478e663e2cab944e8a96289e605ace4, type: 3}
+      propertyPath: supplier
+      value: 
+      objectReference: {fileID: 1716545357}
+    - target: {fileID: 3645250153373671884, guid: c478e663e2cab944e8a96289e605ace4, type: 3}
+      propertyPath: cameraTransform
+      value: 
+      objectReference: {fileID: 1627891180}
+    - target: {fileID: 3645250153373671884, guid: c478e663e2cab944e8a96289e605ace4, type: 3}
+      propertyPath: 'hiddenWhileFocused.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1627891181}
+    - target: {fileID: 4473581490913463901, guid: c478e663e2cab944e8a96289e605ace4, type: 3}
+      propertyPath: m_Name
+      value: PC
+      objectReference: {fileID: 0}
+    - target: {fileID: 9063381555893972882, guid: c478e663e2cab944e8a96289e605ace4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 4.375
+      objectReference: {fileID: 0}
+    - target: {fileID: 9063381555893972882, guid: c478e663e2cab944e8a96289e605ace4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.23125
+      objectReference: {fileID: 0}
+    - target: {fileID: 9063381555893972882, guid: c478e663e2cab944e8a96289e605ace4, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -3.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 9063381555893972882, guid: c478e663e2cab944e8a96289e605ace4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9063381555893972882, guid: c478e663e2cab944e8a96289e605ace4, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9063381555893972882, guid: c478e663e2cab944e8a96289e605ace4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9063381555893972882, guid: c478e663e2cab944e8a96289e605ace4, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9063381555893972882, guid: c478e663e2cab944e8a96289e605ace4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9063381555893972882, guid: c478e663e2cab944e8a96289e605ace4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 180
+      objectReference: {fileID: 0}
+    - target: {fileID: 9063381555893972882, guid: c478e663e2cab944e8a96289e605ace4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c478e663e2cab944e8a96289e605ace4, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -5238,3 +5395,4 @@ SceneRoots:
   - {fileID: 1577132072}
   - {fileID: 181028681}
   - {fileID: 1625275721}
+  - {fileID: 486815945021414941}

@@ -1,6 +1,6 @@
-// Every item in the game; used by the supplier and when deciding what customers want.
-using System.Collections.Generic;
+// Every item in the game; used by the order menu and when deciding what customers want.
 using System.Linq;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Hafaka.Items
@@ -15,16 +15,15 @@ namespace Hafaka.Items
 
         public IReadOnlyList<ItemDefinition> Items => items;
 
-        public bool HasAny(bool banned) =>
-            items.Any(item => item && item.IsBanned == banned);
+        // NOTE: Is there an item of this kind that customers can ask for today?
+        public bool HasAny(bool banned) => items.Any(item => CanAskFor(item, banned));
 
         // NOTE: Fills 'results' with 'count' items of one kind – all different while the catalog allows it.
         public void PickRandom(bool banned, int count, List<ItemDefinition> results)
         {
             results.Clear();
             _pool.Clear();
-            foreach (var item in items.Where(item => item && item.IsBanned == banned))
-                _pool.Add(item);
+            foreach (var item in items.Where(item => CanAskFor(item, banned))) _pool.Add(item);
             if (_pool.Count == 0)
                 return;
 
@@ -33,10 +32,14 @@ namespace Hafaka.Items
             {
                 if (_available.Count == 0)
                     _available.AddRange(_pool);
-                int index = Random.Range(0, _available.Count);
+                var index = Random.Range(0, _available.Count);
                 results.Add(_available[index]);
                 _available.RemoveAt(index);
             }
         }
+
+        // NOTE: Today's ban, and only items the player could have by now.
+        private static bool CanAskFor(ItemDefinition item, bool banned) =>
+            ItemMarket.CanPlayerHave(item) && item.IsBanned == banned;
     }
 }

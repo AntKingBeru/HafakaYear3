@@ -1,11 +1,11 @@
 // Single hub for every game-wide UnityEvent, grouped by system (Observer pattern). Runs at execution order -100.
+using Hafaka.News;
 using Hafaka.Items;
 using Hafaka.Shifts;
 using Hafaka.Economy;
 using Hafaka.Reviews;
 using Hafaka.MiniGame;
 using Hafaka.Customers;
-using Hafaka.TimeSystem;
 using Hafaka.Interactions;
 using UnityEngine;
 using UnityEngine.Events;
@@ -46,23 +46,21 @@ namespace Hafaka.Core
         #endregion
 
         #region Time
-        // NOTE: Raised by GameClock once per whole in-game minute while a clock window runs.
-        [field: SerializeField] public UnityEvent<GameTime> OnMinuteTick { get; private set; } = new();
-        // NOTE: Raised by GameClock for every full hour passed (not a window's opening minute).
-        [field: SerializeField] public UnityEvent<GameTime> OnHourMark { get; private set; } = new();
-        // NOTE: Raised by GameClock when a window's end time is reached (prep, customer hours or after hours) – not when skipped.
+        // NOTE: Raised by GameClock when a window's end is reached (prep or customer hours) – not when skipped.
         [field: SerializeField] public UnityEvent OnClockWindowElapsed { get; private set; } = new();
         #endregion
 
         #region Work Day
         [field: SerializeField] public UnityEvent<int> OnWorkDayStarted { get; private set; } = new();
-        // NOTE: Raised by ShiftCycleController on every phase change (day, phase). The HUD clock shows it.
+        // NOTE: Raised by ShiftCycleController on every phase change (day, phase). Rent, ordering, the barometer and the PC use it.
         [field: SerializeField] public UnityEvent<int, DayPhase> OnDayPhaseChanged { get; private set; } = new();
         // NOTE: Raised by ShiftRunner (day) when customers start / stop coming.
         [field: SerializeField] public UnityEvent<int> OnCustomerHoursStarted { get; private set; } = new();
         [field: SerializeField] public UnityEvent<int> OnCustomerHoursEnded { get; private set; } = new();
-        // NOTE: The summary screen opens on this – at the end of after-hours.
+        // NOTE: The player ended the day at the PC. The summary screen opens on this.
         [field: SerializeField] public UnityEvent<DaySummary> OnDaySummaryReady { get; private set; } = new();
+        // NOTE: "Continue" after the last shift's summary (last day). The end screen opens on this.
+        [field: SerializeField] public UnityEvent<int> OnShiftsCompleted { get; private set; } = new();
         #endregion
 
         #region Customers
@@ -102,14 +100,26 @@ namespace Hafaka.Core
         [field: SerializeField] public UnityEvent<CustomerData, ItemDefinition, int> OnItemSold { get; private set; } = new();
         // NOTE: (item, quantity, total cost)
         [field: SerializeField] public UnityEvent<ItemDefinition, int, int> OnSupplyPurchased { get; private set; } = new();
+        // NOTE: Raised by RentLedger (rent still owed; 0 = just paid).
+        [field: SerializeField] public UnityEvent<int> OnRentChanged { get; private set; } = new();
         #endregion
 
         #region Supplier
-        [field: SerializeField] public UnityEvent OnSupplierArrived { get; private set; } = new();
         [field: SerializeField] public UnityEvent<string> OnCodeWordIssued { get; private set; } = new();
-        // NOTE: Everything ordered this visit. DeliveryZone spawns these on the backroom shelf.
+        // NOTE: Raised each morning: the shift's preset items plus yesterday's order. DeliveryZone spawns them.
         [field: SerializeField] public UnityEvent<ItemDefinition[]> OnSupplyDelivered { get; private set; } = new();
-        [field: SerializeField] public UnityEvent OnSupplierVisitFinished { get; private set; } = new();
+        #endregion
+        
+        #region PC
+        // NOTE: Raised by PcTerminal when the player presses the PC. PcScreen opens on this.
+        [field: SerializeField] public UnityEvent OnPcUseRequested { get; private set; } = new();
+        // NOTE: Raised by PcScreen. true = in use, false = closed. PcCameraFocus moves the camera.
+        [field: SerializeField] public UnityEvent<bool> OnPcStateChanged { get; private set; } = new();
+        #endregion
+
+        #region News
+        // NOTE: Raised by NewsDesk each morning from day 2 on, after the ban changes were applied.
+        [field: SerializeField] public UnityEvent<NewspaperIssue> OnNewspaperPublished { get; private set; } = new();
         #endregion
 
         private void Awake()

@@ -1,5 +1,7 @@
 // Central, globally accessible configuration for every system. Runs before everything else (execution order -101).
 using System;
+using System.Collections.Generic;
+using Hafaka.Items;
 using Hafaka.Shifts;
 using Hafaka.Storage;
 using Hafaka.MiniGame;
@@ -35,6 +37,10 @@ namespace Hafaka.Core
 
         [Header("Mini-Game (Hacking)")]
         [SerializeField] private MiniGameConfig miniGame = new();
+        
+        [Header("PC & Newspaper")]
+        [SerializeField] private PcConfig pc = new();
+        [SerializeField] private NewspaperConfig newspaper = new();
 
         [Header("Debug")]
         [SerializeField] private DebugConfig debugOptions = new();
@@ -51,6 +57,8 @@ namespace Hafaka.Core
         public static SuspicionConfig Suspicion => Current.suspicion;
         public static StorageConfig Storage => Current.storage;
         public static MiniGameConfig MiniGame => Current.miniGame;
+        public static PcConfig PC => Current.pc;
+        public static NewspaperConfig Newspaper => Current.newspaper;
         public static DebugConfig DebugOptions => Current.debugOptions;
 
         // NOTE: Edit-time access for Scene-view helpers (PlayerSeat's reach sphere) – the static accessors need Play Mode.
@@ -138,51 +146,96 @@ namespace Hafaka.Core
     [Serializable]
     public class ClockConfig
     {
-        [field: SerializeField, Min(0.01f), Tooltip("In-game minutes per real second (1 = one in-game minute per second).")]
-        public float MinutesPerRealSecond { get; private set; } = 1f;
+        [field: SerializeField, Tooltip("Off = shifts run in real time, also while the conversation window or the PC is open. " +
+                                        "On = the shift clock stops while any screen is open.")]
+        public bool FreezeWhileScreensOpen { get; private set; }
+    }
+    
+    // NOTE: One shift. Everything that differs between shifts lives here – add a list entry to add a shift.
+    [Serializable]
+    public class ShiftDay
+    {
+        [field: SerializeField, Min(0f), Tooltip("Real seconds to get ready before customers come. 0 = open right away.")]
+        public float PrepSeconds { get; private set; } = 60f;
+
+        [field: SerializeField, Min(1f), Tooltip("Real seconds customers keep coming.")]
+        public float OpenSeconds { get; private set; } = 180f;
+
+        [field: SerializeField, Min(0), Tooltip("Rent due when this shift ends.")]
+        public int Rent { get; private set; } = 50;
+
+        [field: SerializeField, Tooltip("Free items waiting on the delivery spot when this shift starts. Add an item twice to get two.")]
+        public List<ItemDefinition> PresetItems { get; private set; } = new();
+
+        [field: SerializeField, Tooltip("The one item that becomes banned this morning (ignored on shift 1). Empty = none.")]
+        public ItemDefinition NewlyBannedItem { get; private set; }
+
+        [field: SerializeField, Tooltip("The one banned item that becomes legal this morning (ignored on shift 1). Empty = none.")]
+        public ItemDefinition NewlyUnbannedItem { get; private set; }
+
+        public ShiftDay() { }
+
+        public ShiftDay(float prepSeconds, float openSeconds, int rent)
+        {
+            PrepSeconds = prepSeconds;
+            OpenSeconds = openSeconds;
+            Rent = rent;
+        }
+
+        public bool HasPrep => PrepSeconds > 0f;
+        public float TotalSeconds => PrepSeconds + OpenSeconds;
     }
 
     [Serializable]
     public class ShiftConfig
     {
-        [field: SerializeField, FormerlySerializedAs("<DayStartHour>k__BackingField"), Range(1, 23),
-                Tooltip("Customer hours start: the first customer arrives at this hour.")]
-        public int OpenHour { get; private set; } = 7;
-
-        [field: SerializeField, FormerlySerializedAs("<DayEndHour>k__BackingField"), Range(1, 23),
-                Tooltip("Customer hours end: nobody arrives at or after this hour.")]
-        public int CloseHour { get; private set; } = 14;
-
-        [field: SerializeField, Range(0, 180), Tooltip("In-game minutes of getting ready before opening (no customers).")]
-        public int PrepMinutes { get; private set; } = 60;
-
-        [field: SerializeField, Range(0, 240), Tooltip("In-game minutes after closing before the business day ends and the summary shows.")]
-        public int AfterHoursMinutes { get; private set; } = 60;
-
-        [field: SerializeField, Min(0f), Tooltip("Shortest gap (in-game minutes) between a customer leaving and the next arriving.")]
-        public float MinCustomerGapMinutes { get; private set; } = 2f;
-
-        [field: SerializeField, Min(0f), Tooltip("Longest gap (in-game minutes) between a customer leaving and the next arriving.")]
-        public float MaxCustomerGapMinutes { get; private set; } = 4f;
-
-        // NOTE: Clock window of a phase in minutes from 00:00 (x = start, y = end). Phases without a clock return (0, 0).
-        // A close hour at or before the open hour counts as one hour of business.
-        public Vector2 GetWindowMinutes(DayPhase phase)
+        [field: SerializeField, Tooltip("Every shift in order. The first is shift 1; after the last one the game is won.")]
+        public List<ShiftDay> Days { get; private set; } = new()
         {
-            float open = OpenHour * 60f;
-            float close = Mathf.Max(OpenHour + 1, CloseHour) * 60f;
+            new ShiftDay(0f, 180f, 50),
+            new ShiftDay(60f, 180f, 50)
+        };
+
+        [field: SerializeField, FormerlySerializedAs("<MinCustomerGapMinutes>k__BackingField"), Min(0f),
+                Tooltip("Shortest gap (real seconds) between a customer leaving and the next arriving.")]
+        public float MinCustomerGapSeconds { get; private set; } = 2f;
+
+        [field: SerializeField, FormerlySerializedAs("<MaxCustomerGapMinutes>k__BackingField"), Min(0f),
+                Tooltip("Longest gap (real seconds) between a customer leaving and the next arriving.")]
+        public float MaxCustomerGapSeconds { get; private set; } = 4f;
+
+        private static readonly ShiftDay Fallback = new(); // NOTE: Only used if the list is empty.
+
+        public bool HasDay(int day) => Days != null && day >= 1 && day <= Days.Count;
+
+        // NOTE: 'day' starts at 1. Out of range = the nearest shift, so nothing breaks before day 1 or after the last.
+        public ShiftDay GetDay(int day) =>
+            Days == null || Days.Count == 0 ? Fallback : Days[Mathf.Clamp(day, 1, Days.Count) - 1];
+
+        // NOTE: A phase's clock window in seconds since the shift began (x = start, y = end). Other phases return (0, 0).
+        public Vector2 GetWindow(int day, DayPhase phase)
+        {
+            var shift = GetDay(day);
             return phase switch
             {
-                DayPhase.Prep => new Vector2(Mathf.Max(0f, open - PrepMinutes), open),
-                DayPhase.CustomerHours => new Vector2(open, close),
-                DayPhase.AfterHours => new Vector2(close, close + AfterHoursMinutes),
+                DayPhase.Prep => new Vector2(0f, shift.PrepSeconds),
+                DayPhase.CustomerHours => new Vector2(shift.PrepSeconds, shift.TotalSeconds),
                 _ => Vector2.zero
             };
         }
 
+        // NOTE: True if the item was handed out for free on this day or an earlier one.
+        public bool WasPreset(ItemDefinition item, int day)
+        {
+            for (var i = 1; i <= day && HasDay(i); i++)
+                if (GetDay(i).PresetItems.Contains(item))
+                    return true;
+            return false;
+        }
+
         public float GetRandomCustomerGap() =>
-            UnityEngine.Random.Range(Mathf.Min(MinCustomerGapMinutes, MaxCustomerGapMinutes),
-                                     Mathf.Max(MinCustomerGapMinutes, MaxCustomerGapMinutes));
+            UnityEngine.Random.Range(Mathf.Min(MinCustomerGapSeconds, MaxCustomerGapSeconds),
+                                     Mathf.Max(MinCustomerGapSeconds, MaxCustomerGapSeconds));
     }
 
     [Serializable]
@@ -215,7 +268,7 @@ namespace Hafaka.Core
     public class ReviewConfig
     {
         [field: SerializeField, Min(1f), Tooltip("Real seconds a customer waits before leaving. Paused while hacking and in the pause menu.")]
-        public float PatienceSeconds { get; private set; } = 60f;
+        public float PatienceSeconds { get; private set; } = 45f;
 
         [field: SerializeField, Min(0f), Tooltip("Delivering in under this many real seconds counts as fast service.")]
         public float FastServiceSeconds { get; private set; } = 20f;
@@ -305,6 +358,24 @@ namespace Hafaka.Core
         public int Level2Patterns { get; private set; } = 4;
 
         public int GetRequiredPatterns(RevealTier level) => level == RevealTier.Level2 ? Level2Patterns : Level1Patterns;
+    }
+
+    [Serializable]
+    public class PcConfig
+    {
+        [field: SerializeField, Min(0.01f), Tooltip("Seconds the camera takes to move to the PC and back.")]
+        public float CameraMoveSeconds { get; private set; } = 0.35f;
+    }
+
+    // NOTE: {item} is replaced with the item's name.
+    [Serializable]
+    public class NewspaperConfig
+    {
+        [field: SerializeField] public string PaperTitle { get; private set; } = "The Daily Kiosk";
+        [field: SerializeField] public string ArticleTitle { get; private set; } = "Changes to the banned items list";
+        [field: SerializeField, TextArea] public string BannedLine { get; private set; } = "Starting today, {item} is banned.";
+        [field: SerializeField, TextArea] public string UnbannedLine { get; private set; } = "{item} is no longer banned.";
+        [field: SerializeField, TextArea] public string NoChangesLine { get; private set; } = "No changes to the list today.";
     }
 
     [Serializable]

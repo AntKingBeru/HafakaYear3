@@ -1,0 +1,50 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/_Project/UI/Styles/Kiosk.uss?fileID=7433441132597879392&amp;guid=1c4d03286a5290f41b195d886aa4dc6e&amp;type=3#Kiosk"/>
+    <ui:VisualElement class="pc" picking-mode="Ignore">
+        <ui:VisualElement name="idle-view" class="pc-view pc-idle" picking-mode="Ignore">
+            <ui:Label text="KIOSK PC" class="pc-title" picking-mode="Ignore" />
+            <ui:Label name="idle-notice" class="pc-notice" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="screen" class="pc-view">
+            <ui:VisualElement name="home-page" class="pc-page">
+                <ui:VisualElement>
+                    <ui:Label text="KIOSK PC" class="pc-title" />
+                    <ui:Label name="home-status" />
+                    <ui:Button name="news-button" text="Newspaper" class="pc-news-button" />
+                </ui:VisualElement>
+                <ui:VisualElement class="pc-bar">
+                    <ui:VisualElement class="pc-bar__group">
+                        <ui:Button name="leave-button" text="Leave PC" />
+                        <ui:Button name="end-day-button" text="End Day" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="pc-bar__group">
+                        <ui:Button name="pay-rent-button" text="Pay Rent" />
+                        <ui:Button name="order-button" text="Order Items" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="orders-page" class="pc-page">
+                <ui:VisualElement class="info-row">
+                    <ui:Label name="money-label" />
+                    <ui:Label name="space-label" />
+                </ui:VisualElement>
+                <ui:ScrollView name="item-list" class="pc-list" />
+                <ui:Label name="order-label" />
+                <ui:Label name="order-status" class="pc-feedback" />
+                <ui:VisualElement class="pc-bar">
+                    <ui:Button name="orders-back-button" text="Back" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="news-page" class="pc-page">
+                <ui:VisualElement class="paper">
+                    <ui:Label name="paper-title" class="paper-title" />
+                    <ui:Label name="article-title" class="article-title" />
+                    <ui:Label name="article-text" class="article-text" />
+                </ui:VisualElement>
+                <ui:VisualElement class="pc-bar">
+                    <ui:Button name="news-back-button" text="Back" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

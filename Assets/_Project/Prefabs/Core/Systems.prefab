@@ -65,14 +65,23 @@ MonoBehaviour:
     <Strength>k__BackingField: 0.6
     <PulseSpeed>k__BackingField: 4
   clock:
-    <MinutesPerRealSecond>k__BackingField: 3
+    <FreezeWhileScreensOpen>k__BackingField: 0
   shifts:
-    <OpenHour>k__BackingField: 7
-    <CloseHour>k__BackingField: 14
-    <PrepMinutes>k__BackingField: 60
-    <AfterHoursMinutes>k__BackingField: 60
-    <MinCustomerGapMinutes>k__BackingField: 8
-    <MaxCustomerGapMinutes>k__BackingField: 12
+    <Days>k__BackingField:
+    - <PrepSeconds>k__BackingField: 0
+      <OpenSeconds>k__BackingField: 180
+      <Rent>k__BackingField: 50
+      <PresetItems>k__BackingField: []
+      <NewlyBannedItem>k__BackingField: {fileID: 0}
+      <NewlyUnbannedItem>k__BackingField: {fileID: 0}
+    - <PrepSeconds>k__BackingField: 60
+      <OpenSeconds>k__BackingField: 180
+      <Rent>k__BackingField: 50
+      <PresetItems>k__BackingField: []
+      <NewlyBannedItem>k__BackingField: {fileID: 0}
+      <NewlyUnbannedItem>k__BackingField: {fileID: 0}
+    <MinCustomerGapSeconds>k__BackingField: 8
+    <MaxCustomerGapSeconds>k__BackingField: 12
   customers:
     <SnitchUsesOldWordChance>k__BackingField: 0.5
     <MinWantedItems>k__BackingField: 1
@@ -82,7 +91,7 @@ MonoBehaviour:
     <RegularSaleMultiplier>k__BackingField: 1.25
     <BannedSaleMultiplier>k__BackingField: 1.5
   reviews:
-    <PatienceSeconds>k__BackingField: 60
+    <PatienceSeconds>k__BackingField: 45
     <FastServiceSeconds>k__BackingField: 20
     <DeliveredPoints>k__BackingField: -15
     <NotDeliveredPoints>k__BackingField: 15
@@ -105,8 +114,17 @@ MonoBehaviour:
     <DurationSeconds>k__BackingField: 8
     <Level1Patterns>k__BackingField: 3
     <Level2Patterns>k__BackingField: 5
+  pc:
+    <CameraMoveSeconds>k__BackingField: 0.35
+  newspaper:
+    <PaperTitle>k__BackingField: The Daily Kiosk
+    <ArticleTitle>k__BackingField: Changes to the banned items list
+    <BannedLine>k__BackingField: Starting today, {item} is banned.
+    <UnbannedLine>k__BackingField: '{item} is no longer banned.'
+    <NoChangesLine>k__BackingField: No changes to the list today.
   debugOptions:
     <LogFlowEvents>k__BackingField: 0
+    <StartupTimeoutSeconds>k__BackingField: 3
 --- !u!114 &4035111854511783058
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -143,12 +161,6 @@ MonoBehaviour:
   <OnSpotAccessChanged>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
-  <OnMinuteTick>k__BackingField:
-    m_PersistentCalls:
-      m_Calls: []
-  <OnHourMark>k__BackingField:
-    m_PersistentCalls:
-      m_Calls: []
   <OnClockWindowElapsed>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
@@ -165,6 +177,9 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   <OnDaySummaryReady>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnShiftsCompleted>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
   <OnCustomerArrived>k__BackingField:
@@ -209,7 +224,7 @@ MonoBehaviour:
   <OnSupplyPurchased>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
-  <OnSupplierArrived>k__BackingField:
+  <OnRentChanged>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
   <OnCodeWordIssued>k__BackingField:
@@ -218,7 +233,13 @@ MonoBehaviour:
   <OnSupplyDelivered>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
-  <OnSupplierVisitFinished>k__BackingField:
+  <OnPcUseRequested>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnPcStateChanged>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  <OnNewspaperPublished>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
 --- !u!114 &8768154543534639825

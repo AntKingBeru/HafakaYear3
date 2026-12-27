@@ -1,5 +1,6 @@
 // Logs every game-flow, storage, hacking and review event to the Console, stamped with in-game time, for testing without UI.
 using Hafaka.Core;
+using Hafaka.News;
 using Hafaka.Items;
 using Hafaka.Shifts;
 using Hafaka.Economy;
@@ -31,7 +32,6 @@ namespace Hafaka.DebugTools
             Toggle(r.OnDayPhaseChanged, LogDayPhase, subscribe);
             Toggle(r.OnCustomerHoursStarted, LogCustomerHoursStarted, subscribe);
             Toggle(r.OnCustomerHoursEnded, LogCustomerHoursEnded, subscribe);
-            Toggle(r.OnHourMark, LogHourMark, subscribe);
             Toggle(r.OnCustomerArrived, LogCustomerArrived, subscribe);
             Toggle(r.OnCustomerLeft, LogCustomerLeft, subscribe);
             Toggle(r.OnCustomerInteractionRequested, LogCustomerInteraction, subscribe);
@@ -48,11 +48,13 @@ namespace Hafaka.DebugTools
             Toggle(r.OnSpotAccessChanged, LogSpotAccess, subscribe);
             Toggle(r.OnItemSold, LogItemSold, subscribe);
             Toggle(r.OnMoneyChanged, LogMoney, subscribe);
-            Toggle(r.OnSupplierArrived, LogSupplierArrived, subscribe);
             Toggle(r.OnCodeWordIssued, LogCodeWord, subscribe);
             Toggle(r.OnSupplyPurchased, LogSupplyPurchased, subscribe);
             Toggle(r.OnSupplyDelivered, LogSupplyDelivered, subscribe);
             Toggle(r.OnDaySummaryReady, LogDaySummary, subscribe);
+            Toggle(r.OnRentChanged, LogRent, subscribe);
+            Toggle(r.OnNewspaperPublished, LogNewspaper, subscribe);
+            Toggle(r.OnShiftsCompleted, LogShiftsCompleted, subscribe);
         }
 
         private void LogScreenState(bool anyOpen) => Log(anyOpen ? "Screen opened – time frozen." : "All screens closed.");
@@ -61,7 +63,6 @@ namespace Hafaka.DebugTools
         private void LogDayPhase(int day, DayPhase phase) => Log($"Phase: {phase}.");
         private void LogCustomerHoursStarted(int day) => Log("Kiosk open – customers start coming.");
         private void LogCustomerHoursEnded(int day) => Log("Customer hours over.");
-        private void LogHourMark(GameTime time) => Log("Hour mark.");
         private void LogCustomerInteraction(CustomerData c) => Log($"Player talked to {c}.");
         private void LogCustomerLeft(CustomerData c, CustomerLeaveReason reason) => Log($"{c} left ({reason}) after {c.WaitSeconds:0.0}s.");
 
@@ -84,7 +85,6 @@ namespace Hafaka.DebugTools
         private void LogItemRemoved(PickupItem item) => Log($"{ItemName(item)} removed from the kiosk.");
         private void LogSpotAccess(PlacementSpot spot, bool isOpen) => Log($"{spot.name} {(isOpen ? "opened" : "closed")}.");
         private void LogMoney(int balance) => Log($"Money: {balance}");
-        private void LogSupplierArrived() => Log("Supplier arrived at the back of the kiosk.");
         private void LogCodeWord(string word) => Log($"New code word: \"{word}\"");
 
         private void LogItemSold(CustomerData c, ItemDefinition item, int value) =>
@@ -97,6 +97,13 @@ namespace Hafaka.DebugTools
 
         private void LogDaySummary(DaySummary s) =>
             Log($"SUMMARY day {s.Day}: gain {s.Revenue}, loss {s.Expenses}, net {s.Net}, sales {s.SalesCount}.");
+        
+        // With the other log methods:
+        private void LogRent(int owed) => Log(owed > 0 ? $"Rent due: {owed}." : "Rent paid.");
+        private void LogShiftsCompleted(int day) => Log($"All {day} shifts completed.");
+        private void LogNewspaper(NewspaperIssue n) =>
+            Log($"Newspaper: banned {(n.BannedItem ? n.BannedItem.DisplayName : "-")}, " +
+                $"unbanned {(n.UnbannedItem ? n.UnbannedItem.DisplayName : "-")}.");
 
         private static string Who(CustomerData c) => c != null ? c.ToString() : "a test run";
 
@@ -107,7 +114,7 @@ namespace Hafaka.DebugTools
         {
             if (!GameConfig.DebugOptions.LogFlowEvents)
                 return;
-            string stamp = clock ? clock.Now.ToString() : "--";
+            var stamp = clock ? $"Day {clock.Day} {clock.CurrentSecond:0}s" : "--";
             Debug.Log($"[Flow | {stamp}] {message}", this);
         }
 

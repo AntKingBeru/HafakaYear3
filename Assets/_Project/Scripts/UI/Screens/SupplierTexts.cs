@@ -1,6 +1,6 @@
-// Text for the supplier screen: why an order was refused, and a short summary of this visit's order.
-using System.Collections.Generic;
+// Text for the order page: why an order was refused, and a short summary of what's ordered for tomorrow.
 using System.Linq;
+using System.Collections.Generic;
 using Hafaka.Items;
 using Hafaka.Supplier;
 
@@ -10,8 +10,10 @@ namespace Hafaka.UI.Screens
     {
         public static string Describe(OrderCheck check) => check switch
         {
-            OrderCheck.SupplierNotHere => "The supplier has already left.",
+            OrderCheck.NotOpen => "Orders are only taken after the shift.",
+            OrderCheck.RentDue => "Pay the rent first.",
             OrderCheck.InvalidOrder => "Pick at least one item.",
+            OrderCheck.NotSoldYet => "This item isn't sold yet.",
             OrderCheck.NoPrefab => "This item has no 3D object yet, so it can't be delivered.",
             OrderCheck.NotEnoughMoney => "Not enough money.",
             OrderCheck.NoRoomInBackroom => "Not enough room in the backroom.",
@@ -26,14 +28,14 @@ namespace Hafaka.UI.Screens
 
             var firstSeen = new List<ItemDefinition>();
             var counts = new Dictionary<ItemDefinition, int>();
-            int totalCost = 0;
+            var totalCost = 0;
 
-            foreach (ItemDefinition item in order)
+            foreach (var item in order)
             {
                 if (!item)
                     continue;
                 totalCost += item.Cost;
-                if (counts.TryGetValue(item, out int count))
+                if (counts.TryGetValue(item, out var count))
                     counts[item] = count + 1;
                 else
                 {

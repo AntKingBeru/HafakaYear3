@@ -1,5 +1,5 @@
-// Runs a day's customer hours: customers arrive one at a time with a 2-4 minute gap until closing; at closing the
-// customer at the window finishes first, then customer hours end.
+// Runs a shift's customer hours: customers arrive one at a time with a short gap until closing; at closing the customer
+// at the window finishes first, then customer hours end.
 using Hafaka.Core;
 using Hafaka.Customers;
 using Hafaka.TimeSystem;
@@ -14,8 +14,8 @@ namespace Hafaka.Shifts
 
         private ICustomerSource _source;
         private bool _timeElapsed; // NOTE: Closing time reached – only waiting for the current customer to finish.
-        private bool _arrivalPending; // NOTE: Someone is on their way and arrives at _nextArrivalMinute.
-        private float _nextArrivalMinute;
+        private bool _arrivalPending; // NOTE: Someone is on their way and arrives at _nextArrivalSecond.
+        private float _nextArrivalSecond;
 
         public int CurrentDay { get; private set; }
         public bool IsRunning { get; private set; }
@@ -28,7 +28,7 @@ namespace Hafaka.Shifts
 
         private void OnEnable()
         {
-            if (!GameEventsRelay.TryGet(out GameEventsRelay relay))
+            if (!GameEventsRelay.TryGet(out var relay))
                 return;
             relay.OnClockWindowElapsed.AddListener(HandleClockWindowElapsed);
             relay.OnCustomerLeft.AddListener(HandleCustomerLeft);
@@ -36,7 +36,7 @@ namespace Hafaka.Shifts
 
         private void OnDisable()
         {
-            if (!GameEventsRelay.TryGet(out GameEventsRelay relay))
+            if (!GameEventsRelay.TryGet(out var relay))
                 return;
             relay.OnClockWindowElapsed.RemoveListener(HandleClockWindowElapsed);
             relay.OnCustomerLeft.RemoveListener(HandleCustomerLeft);
@@ -51,9 +51,9 @@ namespace Hafaka.Shifts
             _arrivalPending = false;
             IsRunning = true;
 
-            Vector2 hours = GameConfig.Shifts.GetWindowMinutes(DayPhase.CustomerHours);
+            var hours = GameConfig.Shifts.GetWindow(day, DayPhase.CustomerHours);
             clock.StartWindow(day, hours.x, hours.y);
-            if (GameEventsRelay.TryGet(out GameEventsRelay relay))
+            if (GameEventsRelay.TryGet(out var relay))
                 relay.OnCustomerHoursStarted.Invoke(day);
 
             TryBringNextCustomer();
@@ -69,13 +69,12 @@ namespace Hafaka.Shifts
             EndCustomerHours(skipRemainingTime: true);
         }
 
-        // NOTE: Checked every frame against the clock's exact time, so decimal gaps are respected.
-        // The clock is frozen while a screen is open, so a due arrival waits too.
+        // NOTE: Compared with the clock, so an arrival waits whenever the clock is frozen.
         private void Update()
         {
             if (!IsRunning || _timeElapsed || !_arrivalPending)
                 return;
-            if (clock.CurrentMinute < _nextArrivalMinute)
+            if (clock.CurrentSecond < _nextArrivalSecond)
                 return;
 
             _arrivalPending = false;
@@ -97,17 +96,17 @@ namespace Hafaka.Shifts
                 return;
             }
 
-            if (_source.TryGetNext(out CustomerData customer))
+            if (_source.TryGetNext(out var customer))
                 window.Present(customer);
             else
                 ScheduleNextArrival(); // NOTE: Creation failed (already logged) – try again later instead of stalling.
         }
 
-        // NOTE: Next customer arrives 2-4 in-game minutes from now – but never at or after closing time.
+        // NOTE: Never at or after closing time.
         private void ScheduleNextArrival()
         {
-            _nextArrivalMinute = clock.CurrentMinute + GameConfig.Shifts.GetRandomCustomerGap();
-            _arrivalPending = _nextArrivalMinute < clock.EndMinute;
+            _nextArrivalSecond = clock.CurrentSecond + GameConfig.Shifts.GetRandomCustomerGap();
+            _arrivalPending = _nextArrivalSecond < clock.EndSecond;
         }
 
         private void HandleCustomerLeft(CustomerData customer, CustomerLeaveReason reason)
@@ -130,7 +129,7 @@ namespace Hafaka.Shifts
             ScheduleNextArrival();
         }
 
-        // NOTE: Raised for every clock window – only customer hours matter here (IsRunning).
+        // NOTE: Raised for prep too – only customer hours matter here (IsRunning).
         private void HandleClockWindowElapsed()
         {
             if (!IsRunning)
@@ -148,14 +147,13 @@ namespace Hafaka.Shifts
             IsRunning = false;
             _arrivalPending = false;
 
-            // NOTE: Skipping lands the clock exactly on closing time, so after-hours always starts there.
             if (skipRemainingTime)
                 clock.SkipToEnd();
             else
                 clock.Stop();
 
             // NOTE: Last call – ShiftCycleController queues after-hours for its Update.
-            if (GameEventsRelay.TryGet(out GameEventsRelay relay))
+            if (GameEventsRelay.TryGet(out var relay))
                 relay.OnCustomerHoursEnded.Invoke(CurrentDay);
         }
     }

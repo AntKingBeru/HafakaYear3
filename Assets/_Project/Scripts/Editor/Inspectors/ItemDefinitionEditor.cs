@@ -35,6 +35,7 @@ namespace Hafaka.EditorTools
             root.Add(Field(DataCollectionDefinition.NameProperty, "Name", "What the player sees in the pop-up and what customers ask for."));
             root.Add(Field("cost", "Supplier Cost", "What the player pays the supplier for one of these."));
             root.Add(Field("isBanned", "Banned Item", "Banned items sell for more, but customers who see them may snitch."));
+            root.Add(Field("availableFromDay", "Available From Day", "First day this shows up in the PC's order menu. Orders arrive the next morning."));
             _saleValue = DataStudioStyles.Note(string.Empty, DataStudioStyles.Muted);
             root.Add(_saleValue);
             
