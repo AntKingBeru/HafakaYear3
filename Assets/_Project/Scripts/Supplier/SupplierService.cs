@@ -101,7 +101,8 @@ namespace Hafaka.Supplier
         private void HandleDayPhaseChanged(int day, DayPhase phase)
         {
             _day = day;
-            IsOpen = phase == DayPhase.AfterHours;
+            // NOTE: No orders on the last shift – there's no next morning to deliver them.
+            IsOpen = phase == DayPhase.AfterHours && GameConfig.Shifts.HasDay(day + 1);
         }
     }
 }

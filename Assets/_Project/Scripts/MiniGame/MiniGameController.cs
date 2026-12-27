@@ -42,7 +42,7 @@ namespace Hafaka.MiniGame
 
         private void OnEnable()
         {
-            if (!GameEventsRelay.TryGet(out GameEventsRelay relay))
+            if (!GameEventsRelay.TryGet(out var relay))
                 return;
             relay.OnPauseChanged.AddListener(HandlePauseChanged);
             relay.OnCustomerLeft.AddListener(HandleCustomerLeft);
@@ -50,7 +50,7 @@ namespace Hafaka.MiniGame
 
         private void OnDisable()
         {
-            if (GameEventsRelay.TryGet(out GameEventsRelay relay))
+            if (GameEventsRelay.TryGet(out var relay))
             {
                 relay.OnPauseChanged.RemoveListener(HandlePauseChanged);
                 relay.OnCustomerLeft.RemoveListener(HandleCustomerLeft);
@@ -63,7 +63,7 @@ namespace Hafaka.MiniGame
         {
             if (State != MiniGameState.Playing || _isPaused)
                 return;
-            if (_timer.Tick(Time.unscaledDeltaTime))
+            if (_timer.Tick(Time.deltaTime))
                 Fail();
         }
 
@@ -90,8 +90,8 @@ namespace Hafaka.MiniGame
         {
             if (!CanContinue)
                 return;
-            CustomerData customer = Customer;
-            RevealTier next = LastResult.Level + 1;
+            var customer = Customer;
+            var next = LastResult.Level + 1;
             ResetToIdle();
             StartLevel(customer, next);
         }
@@ -120,9 +120,9 @@ namespace Hafaka.MiniGame
         {
             if (State != MiniGameState.ShowingResults)
                 return;
-            MiniGameResult result = LastResult;
+            var result = LastResult;
             ResetToIdle();
-            if (GameEventsRelay.TryGet(out GameEventsRelay relay))
+            if (GameEventsRelay.TryGet(out var relay))
                 relay.OnMiniGameClosed.Invoke(result);
         }
 
@@ -132,7 +132,7 @@ namespace Hafaka.MiniGame
             if (State == MiniGameState.Idle)
                 return;
             ResetToIdle();
-            if (GameEventsRelay.TryGet(out GameEventsRelay relay))
+            if (GameEventsRelay.TryGet(out var relay))
                 relay.OnMiniGameCancelled.Invoke();
         }
 
@@ -147,7 +147,7 @@ namespace Hafaka.MiniGame
             State = MiniGameState.Playing;
             _timer.Restart(GameConfig.MiniGame.DurationSeconds);
 
-            if (GameEventsRelay.TryGet(out GameEventsRelay relay))
+            if (GameEventsRelay.TryGet(out var relay))
                 relay.OnMiniGameStarted.Invoke(customer, level);
             if (State != MiniGameState.Playing)
                 return; // NOTE: A listener canceled it.
@@ -162,7 +162,7 @@ namespace Hafaka.MiniGame
                 return;
 
             _tracer.Reset(CurrentPattern);
-            if (GameEventsRelay.TryGet(out GameEventsRelay relay))
+            if (GameEventsRelay.TryGet(out var relay))
                 relay.OnMiniGamePatternLoaded.Invoke(CurrentPattern);
         }
 
@@ -171,7 +171,7 @@ namespace Hafaka.MiniGame
             _timer.Stop();
             State = MiniGameState.ShowingResults;
             LastResult = new MiniGameResult(Customer, Level, Score, RequiredScore, true);
-            if (GameEventsRelay.TryGet(out GameEventsRelay relay))
+            if (GameEventsRelay.TryGet(out var relay))
                 relay.OnMiniGameLevelPassed.Invoke(LastResult);
         }
 
@@ -180,7 +180,7 @@ namespace Hafaka.MiniGame
         {
             LastResult = new MiniGameResult(Customer, Level, Score, RequiredScore, false);
             ResetToIdle();
-            if (GameEventsRelay.TryGet(out GameEventsRelay relay))
+            if (GameEventsRelay.TryGet(out var relay))
                 relay.OnMiniGameFailed.Invoke(LastResult);
         }
 

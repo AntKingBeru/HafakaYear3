@@ -145,18 +145,18 @@ namespace Hafaka.UI.Pc
             var isAfterHours = cycle.Phase == DayPhase.AfterHours;
 
             SetShown(_idleView, !IsOpen);
-            _idleNotice.text = PcTexts.Notice(cycle.Phase, rent, news);
+            _idleNotice.text = PcTexts.Notice(cycle.Phase, cycle.IsLastShift, rent, news);
 
             SetShown(_homePage, _page == Page.Home);
             SetShown(_ordersPage, _page == Page.Orders);
             SetShown(_newsPage, _page == Page.Newspaper);
 
-            _homeStatus.text = PcTexts.Status(cycle.Phase, rent, wallet.Balance);
+            _homeStatus.text = PcTexts.Status(cycle.Phase, cycle.IsLastShift, rent, wallet.Balance);
             SetShown(_payButton, rent.IsDue);
             SetShown(_orderButton, !rent.IsDue);
             _payButton.text = $"Pay Rent ({rent.Outstanding})";
             _payButton.SetEnabled(wallet.Balance >= rent.Outstanding);
-            _orderButton.SetEnabled(isAfterHours);
+            _orderButton.SetEnabled(isAfterHours && !cycle.IsLastShift);
             _endDayButton.SetEnabled(isAfterHours);
 
             // NOTE: No newspaper on day 1.

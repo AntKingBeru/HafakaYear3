@@ -24,6 +24,7 @@ namespace Hafaka.Shifts
 
         public int Day { get; private set; }
         public DayPhase Phase { get; private set; } = DayPhase.None;
+        public bool IsLastShift => !GameConfig.Shifts.HasDay(Day + 1);
 
         // NOTE: Transitions are queued and applied in Update – never inside an event callback (no re-entrant states).
         private DayPhase _queuedPhase = DayPhase.None;

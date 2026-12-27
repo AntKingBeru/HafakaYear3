@@ -9,21 +9,25 @@ namespace Hafaka.UI.Pc
     public static class PcTexts
     {
         // NOTE: Shown big on the monitor while nobody uses it – this is the player's notification.
-        public static string Notice(DayPhase phase, RentLedger rent, NewsDesk news)
+        public static string Notice(DayPhase phase, bool isLastShift, RentLedger rent, NewsDesk news)
         {
             if (news.HasUnread)
                 return "New: today's newspaper";
             if (rent.IsDue)
                 return $"Rent due: {rent.Outstanding}";
-            return phase == DayPhase.AfterHours ? "Orders are open" : "No new messages";
+            if (phase != DayPhase.AfterHours)
+                return "No new messages";
+            return isLastShift ? "Last shift done" : "Orders are open";
         }
 
-        public static string Status(DayPhase phase, RentLedger rent, int balance)
+        public static string Status(DayPhase phase, bool isLastShift, RentLedger rent, int balance)
         {
             if (rent.IsDue)
                 return balance >= rent.Outstanding
                     ? $"Rent due: {rent.Outstanding}. Pay it to order new items."
                     : $"Rent due: {rent.Outstanding} - you can't afford it. No new items until it's paid.";
+            if (isLastShift)
+                return phase == DayPhase.AfterHours ? "That was the last shift. End the day." : "This is the last shift - no more orders.";
             return phase == DayPhase.AfterHours
                 ? "Rent paid. Order items for tomorrow, then end the day."
                 : "You can order items after the shift.";
