@@ -10,13 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 916519ee1d1c32d4aa55059cb7c16405, type: 3}
-  m_Name: Customer_Av1ho0
+  m_Name: Customer_Customer_4
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Customers.CustomerProfile
-  displayName: Av1ho0
-  model: Yemeni
+  displayName: Paul
+  model: a
   status: 1
-  generalLine: 'My name is Av1ho0, and I''m here to say: "Agadoo".'
-  level1Text: '{items} sure costs more than it used to.'
-  level2Text: '{codeword}... I would like to buy some {items} please.'
+  generalLine: '{codeword}'
+  level1Text: I really need a {item}
+  level2Text: I wont tell anybody i promise
   wantedItems:
-  - {fileID: 11400000, guid: 9f9e2db4802d65b46b6a6fe9ef17e952, type: 2}
+  - {fileID: 11400000, guid: e7bf2f1cfee86e641a5b22b6c47f1c5b, type: 2}

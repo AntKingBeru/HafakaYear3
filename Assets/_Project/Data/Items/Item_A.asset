@@ -10,11 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: abf699f5722a72d459d41f00dc6b9dcb, type: 3}
-  m_Name: Item_Nickel-CadmiumBattery
+  m_Name: Item_A
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Items.ItemDefinition
-  displayName: Nickel-Cadmium Battery
+  displayName: Shampoo
   cost: 8
   isBanned: 0
+  availableFromDay: 1
   modelSource:
     kind: 0
     primitive: 1

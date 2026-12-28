@@ -10,13 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 916519ee1d1c32d4aa55059cb7c16405, type: 3}
-  m_Name: Customer_Son1k-.62391
+  m_Name: Customer_Vladimir
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Customers.CustomerProfile
-  displayName: Son1k-.62391
-  model: DeliveryDrone
-  status: 2
-  generalLine: '*Beep-Boop*'
-  level1Text: Available model information is invalid.
-  level2Text: 'Charging location: Internal police warehouse.'
+  displayName: Vladimir
+  model: c
+  status: 0
+  generalLine: '*Bap-Beep*'
+  level1Text: Employed as an office cleaning robot at a construction company.
+  level2Text: Sole breadwinner in the family.
   wantedItems:
   - {fileID: 11400000, guid: 9f9e2db4802d65b46b6a6fe9ef17e952, type: 2}

@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: CustomerRoster
   m_EditorClassIdentifier: Assembly-CSharp::Hafaka.Customers.CustomerRoster
   profiles:
-  - {fileID: 11400000, guid: 860aa2829191e394bba6c1c17b7ea6ae, type: 2}
   - {fileID: 11400000, guid: 66eab76504e216e44bdc19d9c245e9a8, type: 2}
+  - {fileID: 11400000, guid: a6f0b5900d242ee41be794c5aab6ac9a, type: 2}
+  - {fileID: 11400000, guid: 43b2381b84902d14bbd6aa6207f32a8b, type: 2}
+  - {fileID: 11400000, guid: cd1ed56c2e763d544baa786031fd54d6, type: 2}
+  - {fileID: 11400000, guid: 860aa2829191e394bba6c1c17b7ea6ae, type: 2}
   - {fileID: 11400000, guid: fd962df6a58d24e40aaa0a62c4087a95, type: 2}
