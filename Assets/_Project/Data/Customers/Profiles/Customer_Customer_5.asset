@@ -16,7 +16,7 @@ MonoBehaviour:
   model: s
   status: 1
   generalLine: '{codeword}'
-  level1Text: 
-  level2Text: a
+  level1Text: Sometext
+  level2Text: abdca
   wantedItems:
   - {fileID: 11400000, guid: d48d19fd31a8fa440a17eb0b4f956494, type: 2}

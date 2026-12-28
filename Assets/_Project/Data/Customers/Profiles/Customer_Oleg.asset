@@ -15,8 +15,8 @@ MonoBehaviour:
   displayName: Oleg
   model: a
   status: 0
-  generalLine: 'My name is Av1ho0, and I''m here to say: "Agadoo".'
-  level1Text: '{items} sure costs more than it used to.'
-  level2Text: I would like to buy some {items} please.
+  generalLine: '*Bap-Beep*'
+  level1Text: '*Bap-Beep*'
+  level2Text: '*Bap-Beep*'
   wantedItems:
   - {fileID: 11400000, guid: 9c7b61c4a2b21724c9bcbf5dcc302fbd, type: 2}

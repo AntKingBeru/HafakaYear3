@@ -15,8 +15,8 @@ MonoBehaviour:
   displayName: Duncan
   model: cx
   status: 0
-  generalLine: a
-  level1Text: a
-  level2Text: a
+  generalLine: '*Bap-Beep*'
+  level1Text: '*Bap-Beep*'
+  level2Text: '*Bap-Beep*'
   wantedItems:
   - {fileID: 11400000, guid: 75c372d96ade9334db1b54fd27479371, type: 2}
